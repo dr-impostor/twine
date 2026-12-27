@@ -17,21 +17,13 @@
 
 package dev.sasikanth.rss.reader.reader.page.ui
 
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -73,35 +65,4 @@ internal fun rememberReaderPullUpConnection(onPullUp: (() -> Unit)?): NestedScro
   }
 }
 
-/**
- * Touch only double tap which leaves taps consumed by links, images and buttons alone. Mouse double
- * clicks are left to text selection.
- */
-internal fun Modifier.readerDoubleTap(onDoubleTap: () -> Unit): Modifier =
-  pointerInput(onDoubleTap) {
-    awaitEachGesture {
-      val firstDown = awaitFirstDown()
-      if (firstDown.type != PointerType.Touch) return@awaitEachGesture
-      awaitTap(firstDown) ?: return@awaitEachGesture
-
-      val secondDown =
-        withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) { awaitFirstDown() }
-          ?: return@awaitEachGesture
-      val distance = (secondDown.position - firstDown.position).getDistance()
-      if (distance > DOUBLE_TAP_SLOP.toPx()) return@awaitEachGesture
-
-      val secondUp = awaitTap(secondDown) ?: return@awaitEachGesture
-      secondUp.consume()
-      onDoubleTap()
-    }
-  }
-
-private suspend fun AwaitPointerEventScope.awaitTap(down: PointerInputChange): PointerInputChange? {
-  val up =
-    withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation() }
-      ?: return null
-  return up.takeIf { (it.position - down.position).getDistance() <= viewConfiguration.touchSlop }
-}
-
 private val PULL_UP_THRESHOLD = 96.dp
-private val DOUBLE_TAP_SLOP = 48.dp

@@ -43,10 +43,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -85,7 +85,6 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import twine.shared.generated.resources.Res
 import twine.shared.generated.resources.noReaderContent
@@ -604,7 +603,8 @@ internal fun ArticleReaderPage(
     }
 
   val hapticFeedback = LocalHapticFeedback.current
-  val coroutineScope = rememberCoroutineScope()
+  val pullUpLoad = remember(readerPost.id) { PullUpLoad() }
+  var isLoadingFromPullUp by remember(readerPost.id) { mutableStateOf(false) }
   val onShowFullArticle = postActions.onShowFullArticle
   val pullUpConnection =
     rememberReaderPullUpConnection(
@@ -612,17 +612,39 @@ internal fun ArticleReaderPage(
         onShowFullArticle?.let { showArticle ->
           {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            pullUpLoad.contentBefore = markdownContentState
+            isLoadingFromPullUp = true
             showArticle()
-            coroutineScope.launch { listState.animateScrollToItem(0) }
           }
         }
     )
+
+  LaunchedEffect(contentParsingProgress) {
+    if (contentParsingProgress == ReaderProcessingProgress.Idle) {
+      isLoadingFromPullUp = false
+    }
+  }
+
+  // Keeps the position by index, otherwise the list follows item keys into the new content
+  val contentBefore = pullUpLoad.contentBefore
+  if (
+    contentBefore != null &&
+      contentBefore !== markdownContentState &&
+      markdownContentState is State.Success
+  ) {
+    pullUpLoad.contentBefore = null
+    Snapshot.withoutReadObservation {
+      listState.requestScrollToItem(
+        index = listState.firstVisibleItemIndex,
+        scrollOffset = listState.firstVisibleItemScrollOffset,
+      )
+    }
+  }
 
   LazyColumn(
     modifier =
       modifier
         .fillMaxSize()
-        .readerDoubleTap(postActions.onOpenWebsite)
         .nestedScroll(pullUpConnection)
         .onGloballyPositioned { coords ->
           if (coords.isAttached) {
@@ -680,7 +702,7 @@ internal fun ArticleReaderPage(
       }
     }
 
-    if (contentParsingProgress == ReaderProcessingProgress.Loading) {
+    if (contentParsingProgress == ReaderProcessingProgress.Loading && !isLoadingFromPullUp) {
       item(key = "progress-indicator", contentType = "progress-indicator") {
         ReaderProgressIndicator(modifier = bodyTransitionModifier)
       }
@@ -729,8 +751,16 @@ internal fun ArticleReaderPage(
         }
       }
     }
+
+    if (contentParsingProgress == ReaderProcessingProgress.Loading && isLoadingFromPullUp) {
+      item(key = "pull-up-progress-indicator", contentType = "progress-indicator") {
+        ReaderProgressIndicator()
+      }
+    }
   }
 }
+
+private class PullUpLoad(var contentBefore: State? = null)
 
 @Immutable
 private data class ActiveArticleSpeechUiState(

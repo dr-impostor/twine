@@ -1,6 +1,6 @@
 ## Features
 
-- **Reader Gestures**: Swipe up at the end of an article to load the full article, and double tap to open it in the browser.
+- **Swipe for Full Article**: Swipe up at the end of an article to load the full article.
 
 ## Changes
 

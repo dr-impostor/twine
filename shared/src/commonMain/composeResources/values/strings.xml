@@ -1022,4 +1022,7 @@
   <string name="trayQuitTwine">Quit Twine</string>
   <string name="menuCloseWindow">Close window</string>
   <string name="menuQuit">Quit</string>
+  <string name="statisticsResetTitle">Reset insights?</string>
+  <string name="statisticsResetDesc">Reading history, streaks and top feeds will be cleared. Feeds, articles and read status stay.</string>
+  <string name="statisticsReset">Reset insights</string>
 </resources>

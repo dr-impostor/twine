@@ -21,11 +21,8 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -80,7 +77,6 @@ class AndroidNotifier(private val context: Context) : Notifier {
         .setContentTitle(title)
         .setContentText(content)
         .setSmallIcon(R.drawable.rss_feed)
-        .setLargeIcon(intent?.component?.let(::selectedAppIcon))
         .setContentIntent(pendingIntent)
         .setAutoCancel(true)
 
@@ -91,20 +87,6 @@ class AndroidNotifier(private val context: Context) : Notifier {
 
     notificationManager.notify(notificationId, notificationBuilder.build())
   }
-
-  private fun selectedAppIcon(launcherComponent: ComponentName): Bitmap? =
-    runCatching {
-        val drawable = context.packageManager.getActivityIcon(launcherComponent)
-        val width =
-          context.resources.getDimensionPixelSize(android.R.dimen.notification_large_icon_width)
-        val height =
-          context.resources.getDimensionPixelSize(android.R.dimen.notification_large_icon_height)
-        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
-          drawable.setBounds(0, 0, width, height)
-          drawable.draw(Canvas(bitmap))
-        }
-      }
-      .getOrNull()
 
   override suspend fun requestPermission(): Boolean {
     if (Build.VERSION.SDK_INT >= 33) {

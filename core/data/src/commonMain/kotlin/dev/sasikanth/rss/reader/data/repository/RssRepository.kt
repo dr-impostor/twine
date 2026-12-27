@@ -2466,6 +2466,10 @@ class RssRepository(
     return readingHistoryRepository.getReadingStatistics(period)
   }
 
+  suspend fun resetReadingStatistics() {
+    readingHistoryRepository.reset()
+  }
+
   fun observeReadingProgress(): Flow<ReadingProgressSummary> {
     return readingHistoryRepository.observeReadingProgress()
   }

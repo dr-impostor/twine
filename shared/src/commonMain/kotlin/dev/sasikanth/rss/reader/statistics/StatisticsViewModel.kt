@@ -58,6 +58,7 @@ class StatisticsViewModel(
       StatisticsEvent.LoadStatistics -> loadStatistics()
       is StatisticsEvent.SelectPeriod -> selectedPeriod.value = event.period
       is StatisticsEvent.UpdateDailyReadingGoal -> updateDailyReadingGoal(event.goal)
+      StatisticsEvent.ResetStatistics -> resetStatistics()
     }
   }
 
@@ -79,6 +80,10 @@ class StatisticsViewModel(
         }
         .onEach { nextState -> _state.value = nextState }
         .launchIn(viewModelScope)
+  }
+
+  private fun resetStatistics() {
+    viewModelScope.launch { rssRepository.resetReadingStatistics() }
   }
 
   private fun updateDailyReadingGoal(goal: Int) {

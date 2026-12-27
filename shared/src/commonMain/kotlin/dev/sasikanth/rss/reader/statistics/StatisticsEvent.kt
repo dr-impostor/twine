@@ -25,4 +25,6 @@ sealed interface StatisticsEvent {
   data class SelectPeriod(val period: StatisticsPeriod) : StatisticsEvent
 
   data class UpdateDailyReadingGoal(val goal: Int) : StatisticsEvent
+
+  data object ResetStatistics : StatisticsEvent
 }

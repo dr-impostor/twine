@@ -149,6 +149,10 @@ class ReadingHistoryRepository(
       .flowOn(dispatchersProvider.default)
   }
 
+  suspend fun reset() {
+    withContext(dispatchersProvider.databaseWrite) { readingHistoryQueries.deleteAll() }
+  }
+
   fun observeReadingProgress(): Flow<ReadingProgressSummary> {
     return readingHistoryQueries
       .totalReadPostsCount()

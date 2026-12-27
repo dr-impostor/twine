@@ -733,4 +733,7 @@
   <string name="feedEditUrlSave">Сохранить</string>
   <string name="feedEditUrlInvalid">Введите корректный URL ленты</string>
   <string name="feedEditUrlDuplicate">Вы уже подписаны на этот URL ленты</string>
+  <string name="statisticsResetTitle">Сбросить статистику?</string>
+  <string name="statisticsResetDesc">История чтения, серии и топ лент будут очищены. Ленты, статьи и отметки о прочтении останутся.</string>
+  <string name="statisticsReset">Сбросить статистику</string>
 </resources>

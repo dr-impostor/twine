@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.sasikanth.rss.reader.components.AlertDialog
 import dev.sasikanth.rss.reader.components.SimpleTopAppBar
 import dev.sasikanth.rss.reader.components.VerticalScrollbar
 import dev.sasikanth.rss.reader.components.rememberScrollbarHoverState
@@ -73,11 +75,15 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import twine.shared.generated.resources.Res
+import twine.shared.generated.resources.buttonCancel
 import twine.shared.generated.resources.buttonGoBack
 import twine.shared.generated.resources.insights
 import twine.shared.generated.resources.moreMenuOptions
 import twine.shared.generated.resources.statisticsNoData
 import twine.shared.generated.resources.statisticsNoDataForPeriod
+import twine.shared.generated.resources.statisticsReset
+import twine.shared.generated.resources.statisticsResetDesc
+import twine.shared.generated.resources.statisticsResetTitle
 
 @Composable
 internal fun StatisticsScreen(
@@ -110,6 +116,21 @@ private fun StatisticsContent(
 ) {
   val layoutDirection = LocalLayoutDirection.current
   var showGoalSheet by remember { mutableStateOf(false) }
+  var showResetDialog by remember { mutableStateOf(false) }
+
+  if (showResetDialog) {
+    AlertDialog(
+      title = stringResource(Res.string.statisticsResetTitle),
+      text = stringResource(Res.string.statisticsResetDesc),
+      confirmText = stringResource(Res.string.statisticsReset),
+      dismissText = stringResource(Res.string.buttonCancel),
+      onConfirm = {
+        dispatch(StatisticsEvent.ResetStatistics)
+        showResetDialog = false
+      },
+      onDismiss = { showResetDialog = false },
+    )
+  }
 
   if (showGoalSheet) {
     DailyReadingGoalSheet(
@@ -260,6 +281,21 @@ private fun StatisticsContent(
                       period = state.selectedPeriod,
                       topFeeds = statistics.topFeeds,
                       modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp),
+                    )
+                  }
+                }
+              }
+
+              item(key = "reset-statistics") {
+                Box(
+                  modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  TextButton(onClick = { showResetDialog = true }) {
+                    Text(
+                      text = stringResource(Res.string.statisticsReset),
+                      style = MaterialTheme.typography.labelLarge,
+                      color = MaterialTheme.colorScheme.error,
                     )
                   }
                 }

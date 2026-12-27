@@ -1,3 +1,7 @@
+## Features
+
+- **Reader Gestures**: Swipe up at the end of an article to load the full article, and double tap to open it in the browser.
+
 ## Changes
 
 - **Free Small Unread Widget**: The small unread home screen widget is now free for everyone.

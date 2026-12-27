@@ -198,8 +198,15 @@ internal fun ReaderPage(
       }
     }
 
+  val canShowFullArticle = pageViewModel.canLoadFullArticle && !showFullArticle
   val resolvedPostActions =
-    remember(postActions, onCommentsClick) { postActions.copy(onCommentsClick = onCommentsClick) }
+    remember(postActions, onCommentsClick, pageViewModel, canShowFullArticle) {
+      postActions.copy(
+        onCommentsClick = onCommentsClick,
+        onShowFullArticle =
+          if (canShowFullArticle) pageViewModel::showFullArticleIfNeeded else null,
+      )
+    }
 
   val currentOnHeroVisibilityChanged by rememberUpdatedState(hostCallbacks.onHeroVisibilityChange)
   val currentOnResolvedCoverArtUrlChanged by

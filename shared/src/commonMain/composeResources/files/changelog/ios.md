@@ -1,5 +1,6 @@
 ## Features
 
+- **Reader Gestures**: Swipe up at the end of an article to load the full article, and double tap to open it in the browser.
 - **App Icon Badge & Background Notifications**: Show your unread article count as a badge on the app icon and stay up to date with improved background refreshes and new-article notifications.
 
 ## Changes

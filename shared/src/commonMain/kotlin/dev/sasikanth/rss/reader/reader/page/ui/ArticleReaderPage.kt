@@ -43,14 +43,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,6 +85,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import twine.shared.generated.resources.Res
 import twine.shared.generated.resources.noReaderContent
@@ -598,10 +603,27 @@ internal fun ArticleReaderPage(
       )
     }
 
+  val hapticFeedback = LocalHapticFeedback.current
+  val coroutineScope = rememberCoroutineScope()
+  val onShowFullArticle = postActions.onShowFullArticle
+  val pullUpConnection =
+    rememberReaderPullUpConnection(
+      onPullUp =
+        onShowFullArticle?.let { showArticle ->
+          {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            showArticle()
+            coroutineScope.launch { listState.animateScrollToItem(0) }
+          }
+        }
+    )
+
   LazyColumn(
     modifier =
       modifier
         .fillMaxSize()
+        .readerDoubleTap(postActions.onOpenWebsite)
+        .nestedScroll(pullUpConnection)
         .onGloballyPositioned { coords ->
           if (coords.isAttached) {
             listRootTopPx = coords.localToRoot(Offset.Zero).y

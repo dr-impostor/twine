@@ -57,6 +57,7 @@ internal data class ReaderPagePostActions(
   val onImageClick: (ImageClickEvent) -> Unit = {},
   val onWatchVideo: (String) -> Unit = {},
   val onVideoClick: (MarkdownVideo) -> Unit = {},
+  val onShowFullArticle: (() -> Unit)? = null,
 )
 
 @Immutable

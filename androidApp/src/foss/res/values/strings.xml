@@ -18,4 +18,5 @@
 <resources>
     <string name="widget_unread_recent_medium_desc" translatable="false">Shows recent unread articles with more details</string>
     <string name="widget_unread_recent_large_desc" translatable="false">Shows a list of recent unread articles</string>
+    <string name="app_name" translatable="false">Twiine</string>
 </resources>

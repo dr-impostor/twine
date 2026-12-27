@@ -91,6 +91,9 @@ android {
     create("foss") {
       dimension = "version"
       versionNameSuffix = "-FOSS"
+      applicationId = "dev.impostor.rss.reader"
+      manifestPlaceholders["enableDebugSettings"] = "true"
+      buildConfigField("boolean", "ENABLE_DEBUG_SETTINGS", "true")
     }
   }
 
@@ -173,7 +176,11 @@ android {
 
 bugsnag {
   variantFilter {
-    if (name.contains("debug", ignoreCase = true) || name.contains("staging", ignoreCase = true)) {
+    if (
+      name.contains("debug", ignoreCase = true) ||
+        name.contains("staging", ignoreCase = true) ||
+        name.contains("foss", ignoreCase = true)
+    ) {
       setEnabled(false)
     }
   }

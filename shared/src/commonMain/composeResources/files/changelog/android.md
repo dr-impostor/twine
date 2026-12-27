@@ -1,5 +1,6 @@
 ## Features
 
+- **Article Translation**: Translate articles into Russian on your device.
 - **Swipe for Full Article**: Swipe up at the end of an article to load the full article.
 
 ## Changes

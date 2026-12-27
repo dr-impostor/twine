@@ -51,6 +51,9 @@ import dev.sasikanth.rss.reader.reader.redability.fallbackReadabilityResult
 import dev.sasikanth.rss.reader.reader.resolvePodcastHeroArtworkUrl
 import dev.sasikanth.rss.reader.reader.resolvePostListImageUrl
 import dev.sasikanth.rss.reader.reader.shouldAutoFetchFullArticle
+import dev.sasikanth.rss.reader.translation.SameLanguageException
+import dev.sasikanth.rss.reader.translation.TextTranslator
+import dev.sasikanth.rss.reader.translation.translateArticle
 import dev.sasikanth.rss.reader.util.DispatchersProvider
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
@@ -91,6 +94,7 @@ class ReaderPageViewModel(
   private val podcastCoverArtCoordinator: PodcastCoverArtCoordinator,
   private val podcastChaptersCoordinator: PodcastChaptersCoordinator,
   private val annotationsRepository: AnnotationsRepository,
+  private val textTranslator: TextTranslator,
   val audioPlayer: AudioPlayer,
   @Assisted private val readerPost: ResolvedPost,
 ) : ViewModel() {
@@ -101,8 +105,24 @@ class ReaderPageViewModel(
   val resolvedCoverArtUrl: StateFlow<String?> = _resolvedCoverArtUrl
 
   private val _contentState = MutableStateFlow("")
+  private val translation = MutableStateFlow(Translation())
+  private var translationJob: Job? = null
+  private var originalContentState: State.Success? = null
+
+  val canTranslate: Boolean = textTranslator.isSupported
+  val translationState: StateFlow<ArticleTranslationState> =
+    combine(_contentState, translation) { content, translation ->
+        if (translation.source == content) translation.state else ArticleTranslationState()
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ArticleTranslationState())
+
+  val isTranslated: Boolean
+    get() = translation.value.let { it.content != null && it.source == _contentState.value }
+
   val contentState =
-    _contentState
+    combine(_contentState, translation) { content, translation ->
+        translation.content?.takeIf { translation.source == content } ?: content
+      }
       .filter { it.isNotBlank() }
       .distinctUntilChanged()
       .mapLatest { content ->
@@ -334,6 +354,48 @@ class ReaderPageViewModel(
     }
   }
 
+  fun toggleTranslation() {
+    val content = _contentState.value
+    val current = translation.value
+    if (content.isBlank()) return
+    if (current.source == content) {
+      if (current.state.status == ArticleTranslationStatus.Translating) return
+      if (current.content != null) {
+        translation.value = Translation()
+        return
+      }
+    }
+
+    originalContentState = contentState.value as? State.Success
+    translationJob?.cancel()
+    translation.value = Translation(content, ArticleTranslationStatus.Translating)
+    translationJob =
+      viewModelScope.launch {
+        translation.value =
+          try {
+            val article =
+              withContext(dispatchersProvider.default) {
+                translateArticle(readerPost.title, content) {
+                  textTranslator.translate(it, TRANSLATION_LANGUAGE)
+                }
+              }
+            Translation(
+              source = content,
+              status = ArticleTranslationStatus.Translated,
+              title = article.title,
+              content = article.content,
+            )
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: SameLanguageException) {
+            Translation(content, ArticleTranslationStatus.SameLanguage)
+          } catch (e: Exception) {
+            Logger.e(e) { "Failed to translate article" }
+            Translation(content, ArticleTranslationStatus.Failed)
+          }
+      }
+  }
+
   fun playAudio() {
     val podcast = contentType as? ReaderContentType.Podcast ?: return
     val currentState = audioPlayer.playbackState.value
@@ -379,7 +441,8 @@ class ReaderPageViewModel(
   }
 
   fun playArticleSpeech(voiceId: Int): Boolean {
-    val successState = contentState.value as? State.Success
+    val successState =
+      if (isTranslated) originalContentState else contentState.value as? State.Success
     val segments =
       ArticleSpeechTextExtractor.extractSpeechSegments(
         title = readerPost.title,
@@ -518,6 +581,16 @@ class ReaderPageViewModel(
   }
 }
 
+private class Translation(
+  val source: String = "",
+  status: ArticleTranslationStatus = ArticleTranslationStatus.Original,
+  title: String? = null,
+  val content: String? = null,
+) {
+  val state = ArticleTranslationState(status, title)
+}
+
+private const val TRANSLATION_LANGUAGE = "ru"
 private val COMPLETION_TOLERANCE = 5.seconds.inWholeMilliseconds
 
 enum class ReaderProcessingProgress {

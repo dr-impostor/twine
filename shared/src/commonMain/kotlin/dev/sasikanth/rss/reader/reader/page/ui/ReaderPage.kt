@@ -106,6 +106,7 @@ internal fun ReaderPage(
   highlightActions: ReaderHighlightActions = ReaderHighlightActions(),
 ) {
   val markdownContentState by pageViewModel.contentState.collectAsStateWithLifecycle()
+  val translationState by pageViewModel.translationState.collectAsStateWithLifecycle()
   val contentParsingProgress by pageViewModel.parsingProgress.collectAsStateWithLifecycle()
   val resolvedCoverArtUrl by pageViewModel.resolvedCoverArtUrl.collectAsStateWithLifecycle()
   val chapters by pageViewModel.chapters.collectAsStateWithLifecycle()
@@ -266,7 +267,7 @@ internal fun ReaderPage(
       { color, anchorBounds, onSelectionClosed ->
         val selected = selectionState.selectedTexts
         val payload =
-          if (selected.isEmpty()) {
+          if (selected.isEmpty() || pageViewModel.isTranslated) {
             null
           } else {
             ReaderHighlightMatcher.extractSelectionPayload(
@@ -305,7 +306,7 @@ internal fun ReaderPage(
       { color, openNote ->
         val selected = selectionState.selectedTexts
         val payload =
-          if (selected.isEmpty()) {
+          if (selected.isEmpty() || pageViewModel.isTranslated) {
             null
           } else {
             ReaderHighlightMatcher.extractSelectionPayload(
@@ -475,6 +476,12 @@ internal fun ReaderPage(
               speechSourceContent = speechSourceContent,
               displayTitle = displayTitle,
               bylineText = bylineText,
+              translation =
+                ArticleTranslationUi(
+                  isSupported = pageViewModel.canTranslate,
+                  state = translationState,
+                  onToggle = pageViewModel::toggleTranslation,
+                ),
             )
           }
           is ReaderContentType.Podcast -> {

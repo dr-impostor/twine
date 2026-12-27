@@ -736,4 +736,10 @@
   <string name="statisticsResetTitle">Сбросить статистику?</string>
   <string name="statisticsResetDesc">История чтения, серии и топ лент будут очищены. Ленты, статьи и отметки о прочтении останутся.</string>
   <string name="statisticsReset">Сбросить статистику</string>
+  <string name="readerTranslate">Перевести</string>
+  <string name="readerTranslating">Переводим…</string>
+  <string name="readerTranslationOriginal">Оригинал</string>
+  <string name="readerTranslatedByGoogle">Переведено сервисом Google</string>
+  <string name="readerTranslateSameLanguage">Статья уже на русском</string>
+  <string name="readerTranslateFailed">Не удалось перевести. Проверьте сеть и попробуйте ещё раз</string>
 </resources>

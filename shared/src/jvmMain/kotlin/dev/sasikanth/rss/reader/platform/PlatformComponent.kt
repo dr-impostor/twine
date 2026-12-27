@@ -13,6 +13,8 @@ package dev.sasikanth.rss.reader.platform
 
 import dev.sasikanth.rss.reader.app.AppIconManager
 import dev.sasikanth.rss.reader.app.JvmAppIconManager
+import dev.sasikanth.rss.reader.translation.TextTranslator
+import dev.sasikanth.rss.reader.translation.UnsupportedTextTranslator
 import dev.sasikanth.rss.reader.utils.InAppRating
 import dev.sasikanth.rss.reader.utils.JvmInAppRating
 import me.tatarka.inject.annotations.Provides
@@ -28,4 +30,6 @@ actual interface PlatformComponent {
   @Provides fun JvmImageDownloader.bind(): ImageDownloader = this
 
   @Provides fun JvmVideoPlayer.bind(): VideoPlayer = this
+
+  @Provides fun provideTextTranslator(): TextTranslator = UnsupportedTextTranslator
 }

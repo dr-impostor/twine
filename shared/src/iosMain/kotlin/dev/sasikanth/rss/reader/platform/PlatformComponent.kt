@@ -19,6 +19,8 @@ package dev.sasikanth.rss.reader.platform
 
 import dev.sasikanth.rss.reader.app.AppIconManager
 import dev.sasikanth.rss.reader.app.IosAppIconManager
+import dev.sasikanth.rss.reader.translation.TextTranslator
+import dev.sasikanth.rss.reader.translation.UnsupportedTextTranslator
 import dev.sasikanth.rss.reader.utils.InAppRating
 import dev.sasikanth.rss.reader.utils.IosInAppRating
 import me.tatarka.inject.annotations.Provides
@@ -34,4 +36,6 @@ actual interface PlatformComponent {
   @Provides fun IOSImageDownloader.bind(): ImageDownloader = this
 
   @Provides fun IOSVideoPlayer.bind(): VideoPlayer = this
+
+  @Provides fun provideTextTranslator(): TextTranslator = UnsupportedTextTranslator
 }

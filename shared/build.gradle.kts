@@ -188,6 +188,8 @@ kotlin {
 
       dependencies {
         api(libs.androidx.activity.compose)
+        implementation(libs.mlkit.translate)
+        implementation(libs.mlkit.language.id)
         api(libs.androidx.core)
         api(libs.androidx.browser)
         if (!isFoss) {

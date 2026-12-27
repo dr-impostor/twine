@@ -19,6 +19,8 @@ package dev.sasikanth.rss.reader.platform
 
 import dev.sasikanth.rss.reader.app.AndroidAppIconManager
 import dev.sasikanth.rss.reader.app.AppIconManager
+import dev.sasikanth.rss.reader.translation.AndroidTextTranslator
+import dev.sasikanth.rss.reader.translation.TextTranslator
 import dev.sasikanth.rss.reader.utils.AndroidInAppRating
 import dev.sasikanth.rss.reader.utils.InAppRating
 import me.tatarka.inject.annotations.Provides
@@ -34,4 +36,6 @@ actual interface PlatformComponent {
   @Provides fun AndroidImageDownloader.bind(): ImageDownloader = this
 
   @Provides fun AndroidVideoPlayer.bind(): VideoPlayer = this
+
+  @Provides fun AndroidTextTranslator.bind(): TextTranslator = this
 }

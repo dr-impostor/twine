@@ -118,6 +118,7 @@ internal fun ArticleReaderPage(
   speechSourceContent: String? = null,
   displayTitle: String = readerPost.title,
   bylineText: String? = null,
+  translation: ArticleTranslationUi = ArticleTranslationUi(),
 ) {
   val currentOnScrollStateChanged by rememberUpdatedState(hostCallbacks.onScrollStateChange)
   val currentOnBackdropVisibilityProviderChanged by
@@ -663,8 +664,9 @@ internal fun ArticleReaderPage(
   ) {
     item(key = "reader-header", contentType = "reader-header") {
       PostHeader(
-        modifier = Modifier.padding(bottom = if (ttsState.isSupported) 16.dp else 36.dp),
-        readerPost = readerPost,
+        modifier = Modifier.padding(bottom = if (ttsState.isSupported || translation.isSupported) 16.dp else 36.dp),
+        readerPost =
+          translation.state.title?.let { readerPost.copy(title = it) } ?: readerPost,
         showFullArticle = showFullArticle,
         page = page,
         pagerState = pagerState,
@@ -683,21 +685,46 @@ internal fun ArticleReaderPage(
       )
     }
 
-    if (ttsState.isSupported && playbackStateFlow != null) {
+    val hasSpeechControls = ttsState.isSupported && playbackStateFlow != null
+    if (hasSpeechControls || translation.isSupported) {
       item(key = ARTICLE_SPEECH_CONTROLS_KEY, contentType = ARTICLE_SPEECH_CONTROLS_KEY) {
         DisableSelection {
-          ArticleSpeechControlsBlock(
-            readerPostId = readerPost.id,
-            playbackStateFlow = playbackStateFlow,
-            ttsState = ttsState,
-            ttsActions = ttsActions,
-            seekConfig = seekConfig,
-            playbackActions = articlePlaybackActions,
+          Column(
             modifier =
               Modifier.padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp)
                 .then(bodyTransitionModifier),
-          )
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            val translateButton: @Composable () -> Unit = {
+              if (translation.isSupported) {
+                ArticleTranslationButton(
+                  translation.copy(
+                    onToggle = {
+                      pullUpLoad.contentBefore = markdownContentState
+                      translation.onToggle()
+                    }
+                  )
+                )
+              }
+            }
+
+            if (ttsState.isSupported && playbackStateFlow != null) {
+              ArticleSpeechControlsBlock(
+                readerPostId = readerPost.id,
+                playbackStateFlow = playbackStateFlow,
+                ttsState = ttsState,
+                ttsActions = ttsActions,
+                seekConfig = seekConfig,
+                playbackActions = articlePlaybackActions,
+                idleAction = translateButton,
+              )
+            } else {
+              translateButton()
+            }
+
+            ArticleTranslationNote(translation.state.status)
+          }
         }
       }
     }

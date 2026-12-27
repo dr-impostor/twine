@@ -1,5 +1,6 @@
 ## Features
 
+- **Notification Icon**: Notifications now show the app icon you selected.
 - **Swipe for Full Article**: Swipe up at the end of an article to load the full article.
 
 ## Changes

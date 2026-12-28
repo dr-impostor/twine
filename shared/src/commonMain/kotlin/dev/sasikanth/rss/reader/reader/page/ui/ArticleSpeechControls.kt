@@ -150,7 +150,6 @@ internal fun ArticleSpeechControlsBlock(
   seekConfig: MediaSeekConfig,
   playbackActions: MediaPlaybackActions,
   modifier: Modifier = Modifier,
-  idleAction: @Composable () -> Unit = {},
 ) {
   val initialIsSpeechActive =
     remember(playbackStateFlow, readerPostId) {
@@ -374,11 +373,7 @@ internal fun ArticleSpeechControlsBlock(
         }
       }
       ArticleSpeechControlMode.Idle -> {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
           TranslucentButton(
             text = stringResource(Res.string.readerListen),
             leadingIcon = TwineIcons.Play,
@@ -391,8 +386,6 @@ internal fun ArticleSpeechControlsBlock(
               }
             },
           )
-
-          idleAction()
         }
       }
     }

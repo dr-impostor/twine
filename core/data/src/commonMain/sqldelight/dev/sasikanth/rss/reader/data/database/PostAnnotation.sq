@@ -166,6 +166,13 @@ FROM (
   SELECT postId FROM postNote WHERE isDeleted = 0 AND note != ''
 );
 
+countHighlights:
+SELECT COUNT(*)
+FROM postHighlight
+INNER JOIN post ON post.id = postHighlight.postId
+INNER JOIN feed ON post.sourceId = feed.id
+WHERE postHighlight.isDeleted = 0 AND feed.isDeleted = 0;
+
 countAnnotatedPosts:
 SELECT COUNT(DISTINCT post.id)
 FROM (

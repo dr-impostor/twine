@@ -35,6 +35,8 @@ import dev.sasikanth.rss.reader.core.model.local.NavigationDrawerConfig
 import dev.sasikanth.rss.reader.core.model.local.PostsType
 import dev.sasikanth.rss.reader.core.model.local.Source
 import dev.sasikanth.rss.reader.data.refreshpolicy.RefreshPolicy
+import dev.sasikanth.rss.reader.data.repository.AnnotationsRepository
+import dev.sasikanth.rss.reader.data.repository.BookmarkRepository
 import dev.sasikanth.rss.reader.data.repository.AudioDownloadRepository
 import dev.sasikanth.rss.reader.data.repository.FeedsOrderBy
 import dev.sasikanth.rss.reader.data.repository.ObservableActiveSource
@@ -87,6 +89,8 @@ class FeedsViewModel(
   private val billingHandler: BillingHandler,
   private val audioDownloadRepository: AudioDownloadRepository,
   private val syncCoordinator: SyncCoordinator,
+  private val bookmarkRepository: BookmarkRepository,
+  private val annotationsRepository: AnnotationsRepository,
 ) : ViewModel() {
 
   var searchQuery by mutableStateOf(TextFieldValue())
@@ -238,6 +242,19 @@ class FeedsViewModel(
     observeShowUnreadCountPreference()
     observeReadingProgress()
     observeAudioDownloadsSummary()
+    observeSavedCounts()
+  }
+
+  private fun observeSavedCounts() {
+    bookmarkRepository
+      .observeBookmarksCount()
+      .onEach { count -> _state.update { it.copy(bookmarksCount = count) } }
+      .launchIn(viewModelScope)
+
+    annotationsRepository
+      .observeHighlightsCount()
+      .onEach { count -> _state.update { it.copy(highlightsCount = count) } }
+      .launchIn(viewModelScope)
   }
 
   private fun observeAudioDownloadsSummary() {

@@ -61,6 +61,8 @@ data class FeedsState(
   val openGroupSelection: Set<String>? = null,
   val readingProgress: ReadingProgressSummary = ReadingProgressSummary(),
   val audioDownloadsSummary: AudioDownloadsSummary = AudioDownloadsSummary(),
+  val bookmarksCount: Long = 0,
+  val highlightsCount: Long = 0,
   val navigationDrawerConfig: NavigationDrawerConfig = NavigationDrawerConfig.Default,
 ) {
 

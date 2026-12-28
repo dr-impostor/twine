@@ -1,5 +1,6 @@
 ## Features
 
+- **Drawer Counters**: See the number of bookmarks, highlights and downloads in the navigation drawer.
 - **Reset Insights**: Clear your reading statistics from the Insights screen.
 - **Highlights & Notes**: Select text in articles, podcast show notes, or video descriptions to highlight passages in four colors and attach notes to highlights or articles. Browse everything in the new Highlights screen, export to Markdown (Obsidian or Logseq formats, as a single file, `.zip`, or copied to clipboard), and sync annotations with cloud file sync.
 - **Custom Feed & Group Ordering**: Organize your sidebar with a new Custom sort option and drag-and-drop reordering for feeds and groups, create groups inline, and preserve your feed and group order across OPML imports and exports.

@@ -20,6 +20,7 @@ package dev.sasikanth.rss.reader.data.repository
 import androidx.paging.PagingSource
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.benasher44.uuid.uuid4
 import dev.sasikanth.rss.reader.core.model.local.AnnotatedPost
@@ -53,6 +54,13 @@ class AnnotationsRepository(
   private val postSearchFTSQueries: PostSearchFTSQueries,
   private val dispatchersProvider: DispatchersProvider,
 ) {
+
+  fun observeHighlightsCount(): Flow<Long> {
+    return postAnnotationQueries
+      .countHighlights()
+      .asFlow()
+      .mapToOne(dispatchersProvider.databaseRead)
+  }
 
   fun highlightsForPost(postId: String): Flow<List<PostHighlight>> {
     return postAnnotationQueries

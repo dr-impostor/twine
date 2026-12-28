@@ -67,7 +67,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.sasikanth.rss.reader.components.IconButton
-import dev.sasikanth.rss.reader.core.model.local.AudioDownloadsSummary
 import dev.sasikanth.rss.reader.core.model.local.ReadingProgressSummary
 import dev.sasikanth.rss.reader.resources.icons.ArrowDown
 import dev.sasikanth.rss.reader.resources.icons.CheckCircle
@@ -337,11 +336,9 @@ internal fun SearchBar(
 }
 
 @Composable
-internal fun DownloadsDrawerBadge(summary: AudioDownloadsSummary, modifier: Modifier = Modifier) {
+internal fun CountDrawerBadge(count: Long, modifier: Modifier = Modifier) {
   val colorScheme = AppTheme.colorScheme
   val translucentStyle = LocalTranslucentStyles.current
-  val count = summary.completedCount + summary.activeCount
-
   Row(
     modifier =
       modifier

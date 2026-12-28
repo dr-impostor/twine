@@ -72,6 +72,7 @@ import dev.sasikanth.rss.reader.media.ui.MediaPlaybackActions
 import dev.sasikanth.rss.reader.media.ui.MediaSeekConfig
 import dev.sasikanth.rss.reader.reader.ReaderScreenArgs
 import dev.sasikanth.rss.reader.reader.find.ReaderFindTarget
+import dev.sasikanth.rss.reader.reader.page.ArticleTranslationStatus
 import dev.sasikanth.rss.reader.reader.page.ReaderProcessingProgress
 import dev.sasikanth.rss.reader.reader.ui.READER_BACKDROP_SCROLL_FADE_DISTANCE
 import dev.sasikanth.rss.reader.reader.ui.resolveReaderBackdropScrollVisibility
@@ -626,6 +627,16 @@ internal fun ArticleReaderPage(
     }
   }
 
+  if (pullUpLoad.translationStatus != translation.state.status) {
+    pullUpLoad.translationStatus = translation.state.status
+    if (
+      translation.state.status == ArticleTranslationStatus.Translating ||
+        translation.state.status == ArticleTranslationStatus.Original
+    ) {
+      pullUpLoad.contentBefore = markdownContentState
+    }
+  }
+
   // Keeps the position by index, otherwise the list follows item keys into the new content
   val contentBefore = pullUpLoad.contentBefore
   if (
@@ -664,7 +675,7 @@ internal fun ArticleReaderPage(
   ) {
     item(key = "reader-header", contentType = "reader-header") {
       PostHeader(
-        modifier = Modifier.padding(bottom = if (ttsState.isSupported || translation.isSupported) 16.dp else 36.dp),
+        modifier = Modifier.padding(bottom = if (ttsState.isSupported) 16.dp else 36.dp),
         readerPost =
           translation.state.title?.let { readerPost.copy(title = it) } ?: readerPost,
         showFullArticle = showFullArticle,
@@ -686,7 +697,10 @@ internal fun ArticleReaderPage(
     }
 
     val hasSpeechControls = ttsState.isSupported && playbackStateFlow != null
-    if (hasSpeechControls || translation.isSupported) {
+    val hasTranslationNote =
+      translation.state.status != ArticleTranslationStatus.Original &&
+        translation.state.status != ArticleTranslationStatus.Translating
+    if (hasSpeechControls || hasTranslationNote) {
       item(key = ARTICLE_SPEECH_CONTROLS_KEY, contentType = ARTICLE_SPEECH_CONTROLS_KEY) {
         DisableSelection {
           Column(
@@ -696,19 +710,6 @@ internal fun ArticleReaderPage(
                 .then(bodyTransitionModifier),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            val translateButton: @Composable () -> Unit = {
-              if (translation.isSupported) {
-                ArticleTranslationButton(
-                  translation.copy(
-                    onToggle = {
-                      pullUpLoad.contentBefore = markdownContentState
-                      translation.onToggle()
-                    }
-                  )
-                )
-              }
-            }
-
             if (ttsState.isSupported && playbackStateFlow != null) {
               ArticleSpeechControlsBlock(
                 readerPostId = readerPost.id,
@@ -717,10 +718,7 @@ internal fun ArticleReaderPage(
                 ttsActions = ttsActions,
                 seekConfig = seekConfig,
                 playbackActions = articlePlaybackActions,
-                idleAction = translateButton,
               )
-            } else {
-              translateButton()
             }
 
             ArticleTranslationNote(translation.state.status)
@@ -787,7 +785,10 @@ internal fun ArticleReaderPage(
   }
 }
 
-private class PullUpLoad(var contentBefore: State? = null)
+private class PullUpLoad(
+  var contentBefore: State? = null,
+  var translationStatus: ArticleTranslationStatus = ArticleTranslationStatus.Original,
+)
 
 @Immutable
 private data class ActiveArticleSpeechUiState(

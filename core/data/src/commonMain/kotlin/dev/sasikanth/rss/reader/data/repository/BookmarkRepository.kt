@@ -17,6 +17,8 @@
 package dev.sasikanth.rss.reader.data.repository
 
 import androidx.paging.PagingSource
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOne
 import dev.sasikanth.rss.reader.core.base.widget.WidgetUpdater
 import dev.sasikanth.rss.reader.core.model.local.PostFlag
 import dev.sasikanth.rss.reader.core.model.local.ResolvedPost
@@ -28,6 +30,7 @@ import dev.sasikanth.rss.reader.di.scopes.AppScope
 import dev.sasikanth.rss.reader.util.DispatchersProvider
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import me.tatarka.inject.annotations.Inject
 
@@ -83,6 +86,13 @@ class BookmarkRepository(
     return withContext(dispatchersProvider.databaseRead) {
       bookmarkQueries.allBookmarkIds().executeAsList()
     }
+  }
+
+  fun observeBookmarksCount(): Flow<Long> {
+    return bookmarkQueries
+      .countBookmarks(hasSessionPostIds = 0L, sessionPostIds = emptyList())
+      .asFlow()
+      .mapToOne(dispatchersProvider.databaseRead)
   }
 
   suspend fun bookmarksCount(): Long {

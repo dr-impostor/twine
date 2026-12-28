@@ -140,6 +140,7 @@ import dev.sasikanth.rss.reader.reader.find.ReaderFindDocument
 import dev.sasikanth.rss.reader.reader.find.ReaderFindResults
 import dev.sasikanth.rss.reader.reader.find.resolveViewportInitialMatchIndex
 import dev.sasikanth.rss.reader.reader.page.ReaderPageViewModel
+import dev.sasikanth.rss.reader.reader.page.ui.ArticleTranslationToggle
 import dev.sasikanth.rss.reader.reader.page.ui.ArticleTtsActions
 import dev.sasikanth.rss.reader.reader.page.ui.ArticleTtsState
 import dev.sasikanth.rss.reader.reader.page.ui.ReaderFindScrollRequest
@@ -822,6 +823,12 @@ internal fun ReaderScreen(
           null
         }
       val settledPageViewModel = settledPost?.let { pageViewModelFactory.invoke(it) }
+
+      val settledTranslationState =
+        settledPageViewModel
+          ?.takeIf { it.canTranslate && it.contentType is ReaderContentType.Article }
+          ?.translationState
+          ?.collectAsStateWithLifecycle()
 
       val settledFindContext = settledPost?.id?.let { pageFindContexts[it] }
       val settledAnnotationsContext = settledPost?.id?.let { pageAnnotationsContexts[it] }
@@ -1513,6 +1520,15 @@ internal fun ReaderScreen(
                       horizontalArrangement = Arrangement.spacedBy(8.dp),
                       verticalAlignment = Alignment.CenterVertically,
                     ) {
+                      if (settledTranslationState != null) {
+                        ArticleTranslationToggle(
+                          status = settledTranslationState.value.status,
+                          onClick = {
+                            promoteAutoSelected()
+                            settledPageViewModel?.toggleTranslation()
+                          },
+                        )
+                      }
                       CircularIconButton(
                         icon = TwineIcons.Notes,
                         label = stringResource(Res.string.notesTitle),

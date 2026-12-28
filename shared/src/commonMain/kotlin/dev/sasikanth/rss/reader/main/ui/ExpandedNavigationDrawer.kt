@@ -625,17 +625,28 @@ internal fun ExpandedDrawerContent(
                   enabled = isInteractive,
                   badge =
                     when {
-                      destination == MainDestination.Downloads &&
-                        (state.audioDownloadsSummary.completedCount +
-                          state.audioDownloadsSummary.activeCount) > 0 -> {
-                        { DownloadsDrawerBadge(summary = state.audioDownloadsSummary) }
-                      }
                       destination == MainDestination.Insights &&
                         (state.readingProgress.hasGoal ||
                           state.readingProgress.currentStreakDays > 0) -> {
                         { InsightsDrawerBadge(progress = state.readingProgress) }
                       }
-                      else -> null
+                      else -> {
+                        val count =
+                          when (destination) {
+                            MainDestination.Bookmarks -> state.bookmarksCount
+                            MainDestination.Highlights -> state.highlightsCount
+                            MainDestination.Downloads ->
+                              (state.audioDownloadsSummary.completedCount +
+                                  state.audioDownloadsSummary.activeCount)
+                                .toLong()
+                            else -> 0L
+                          }
+                        if (count > 0) {
+                          { CountDrawerBadge(count = count) }
+                        } else {
+                          null
+                        }
+                      }
                     },
                   isDragging = isDragging,
                   dragHandleModifier = dragHandleModifier,

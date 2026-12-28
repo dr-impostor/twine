@@ -27,7 +27,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import dev.sasikanth.rss.reader.components.TranslucentButton
+import dev.sasikanth.rss.reader.components.CircularIconButton
 import dev.sasikanth.rss.reader.reader.page.ArticleTranslationState
 import dev.sasikanth.rss.reader.reader.page.ArticleTranslationStatus
 import dev.sasikanth.rss.reader.ui.AppTheme
@@ -41,14 +41,19 @@ import twine.shared.generated.resources.readerTranslating
 import twine.shared.generated.resources.readerTranslationOriginal
 
 @Composable
-internal fun ArticleTranslationButton(
-  translation: ArticleTranslationUi,
+internal fun ArticleTranslationToggle(
+  status: ArticleTranslationStatus,
+  onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val status = translation.state.status
-  TranslucentButton(
+  val isPressed =
+    status == ArticleTranslationStatus.Translating || status == ArticleTranslationStatus.Translated
+  val colorScheme = AppTheme.colorScheme
+
+  CircularIconButton(
     modifier = modifier,
-    text =
+    icon = TranslateIcon,
+    label =
       stringResource(
         when (status) {
           ArticleTranslationStatus.Translating -> Res.string.readerTranslating
@@ -56,9 +61,9 @@ internal fun ArticleTranslationButton(
           else -> Res.string.readerTranslate
         }
       ),
-    leadingIcon = TranslateIcon,
-    enabled = status != ArticleTranslationStatus.Translating,
-    onClick = translation.onToggle,
+    backgroundColor = if (isPressed) colorScheme.inverseSurface else null,
+    contentColor = if (isPressed) colorScheme.inverseOnSurface else null,
+    onClick = onClick,
   )
 }
 

@@ -25,3 +25,7 @@
 -keep class * implements dev.sasikanth.rss.reader.media.tts.AndroidSherpaEngineFactory {
     public <init>();
 }
+
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+}

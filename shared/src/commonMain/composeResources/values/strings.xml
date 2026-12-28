@@ -1030,5 +1030,5 @@
   <string name="readerTranslationOriginal">Original</string>
   <string name="readerTranslatedByGoogle">Translated by Google</string>
   <string name="readerTranslateSameLanguage">The article is already in Russian</string>
-  <string name="readerTranslateFailed">Couldn\'t translate. Check your connection and try again</string>
+  <string name="readerTranslateFailed">Couldn't translate. Check your connection and try again</string>
 </resources>

@@ -17,6 +17,10 @@
 
 package dev.sasikanth.rss.reader.notifications
 
+import kotlin.time.Instant
+import android.service.notification.StatusBarNotification
+import android.os.Bundle
+import android.app.Notification
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -44,6 +48,9 @@ class AndroidNotifier(private val context: Context) : Notifier {
   companion object {
     private const val CHANNEL_ID = "twine_notifications"
     private const val CHANNEL_NAME = "Twine Notifications"
+    private const val EXTRA_FEED_ID = "twine_feed_id"
+    private const val EXTRA_POSTS_AFTER = "twine_posts_after"
+    private const val EXTRA_POSTS_UPPER_BOUND = "twine_posts_upper_bound"
   }
 
   init {
@@ -59,15 +66,78 @@ class AndroidNotifier(private val context: Context) : Notifier {
     isSummary: Boolean,
     playSound: Boolean,
   ) {
+    post(title, content, notificationId, groupId, isSummary, articles = null)
+  }
+
+  override suspend fun showNewArticles(
+    title: String,
+    content: String,
+    articles: AnnouncedArticles,
+    notificationId: Int,
+    groupId: String?,
+    playSound: Boolean,
+  ) {
+    post(title, content, notificationId, groupId, isSummary = false, articles = articles)
+  }
+
+  override fun activeArticleNotifications(): List<AnnouncedArticles> {
+    return notificationManager.activeNotifications.mapNotNull { statusBarNotification ->
+      val extras = statusBarNotification.notification.extras
+      if (!extras.containsKey(EXTRA_POSTS_AFTER)) return@mapNotNull null
+
+      AnnouncedArticles(
+        feedId = extras.getString(EXTRA_FEED_ID),
+        postsAfter = Instant.fromEpochMilliseconds(extras.getLong(EXTRA_POSTS_AFTER)),
+        postsUpperBound = Instant.fromEpochMilliseconds(extras.getLong(EXTRA_POSTS_UPPER_BOUND)),
+      )
+    }
+  }
+
+  override fun cancelArticleNotification(feedId: String?) {
+    val active = notificationManager.activeNotifications
+    val cancelled =
+      active.filter {
+        val extras = it.notification.extras
+        extras.containsKey(EXTRA_POSTS_AFTER) && extras.getString(EXTRA_FEED_ID) == feedId
+      }
+    cancelled.forEach { notificationManager.cancel(it.id) }
+
+    // The group summary shouldn't outlive the notifications it groups
+    val cancelledIds = cancelled.map { it.id }.toSet()
+    val remaining = active.filterNot { it.id in cancelledIds }
+    remaining
+      .filter { it.isGroupSummary() }
+      .filter { summary ->
+        remaining.none { !it.isGroupSummary() && it.notification.group == summary.notification.group }
+      }
+      .forEach { notificationManager.cancel(it.id) }
+  }
+
+  private fun StatusBarNotification.isGroupSummary(): Boolean {
+    return notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+  }
+
+  private fun post(
+    title: String,
+    content: String,
+    notificationId: Int,
+    groupId: String?,
+    isSummary: Boolean,
+    articles: AnnouncedArticles?,
+  ) {
+    val feedId = articles?.feedId
     val intent =
       context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        if (feedId != null) {
+          data = Uri.parse("twine://feed/$feedId")
+        }
       }
 
     val pendingIntent =
       PendingIntent.getActivity(
         context,
-        0,
+        if (feedId != null) notificationId else 0,
         intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       )
@@ -79,6 +149,16 @@ class AndroidNotifier(private val context: Context) : Notifier {
         .setSmallIcon(R.drawable.rss_feed)
         .setContentIntent(pendingIntent)
         .setAutoCancel(true)
+
+    if (articles != null) {
+      notificationBuilder.addExtras(
+        Bundle().apply {
+          putString(EXTRA_FEED_ID, articles.feedId)
+          putLong(EXTRA_POSTS_AFTER, articles.postsAfter.toEpochMilliseconds())
+          putLong(EXTRA_POSTS_UPPER_BOUND, articles.postsUpperBound.toEpochMilliseconds())
+        }
+      )
+    }
 
     if (groupId != null) {
       notificationBuilder.setGroup(groupId)

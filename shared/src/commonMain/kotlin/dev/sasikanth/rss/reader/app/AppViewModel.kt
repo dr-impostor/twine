@@ -16,6 +16,7 @@
  */
 package dev.sasikanth.rss.reader.app
 
+import dev.sasikanth.rss.reader.notifications.Notifier
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -77,6 +78,7 @@ class AppViewModel(
   private val appInfo: AppInfo,
   private val appIconManager: AppIconManager,
   private val billingHandler: BillingHandler,
+  private val notifier: Notifier,
 ) : ViewModel() {
 
   private val _state =
@@ -229,6 +231,14 @@ class AppViewModel(
     viewModelScope.launch {
       settingsRepository.updateLastSeenChangelogVersion(appInfo.versionName)
       _state.update { it.copy(showChangelog = false, showChangelogPricingBanner = false) }
+    }
+  }
+
+  fun onFeedNotificationOpened(feedId: String) {
+    notifier.cancelArticleNotification(feedId)
+    viewModelScope.launch {
+      val feed = rssRepository.feed(feedId) ?: return@launch
+      observableActiveSource.changeActiveSource(feed)
     }
   }
 

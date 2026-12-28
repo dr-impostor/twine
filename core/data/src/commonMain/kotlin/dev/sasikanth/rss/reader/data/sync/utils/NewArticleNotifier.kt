@@ -17,6 +17,7 @@
 
 package dev.sasikanth.rss.reader.data.sync.utils
 
+import dev.sasikanth.rss.reader.notifications.AnnouncedArticles
 import dev.sasikanth.rss.reader.data.refreshpolicy.RefreshPolicy
 import dev.sasikanth.rss.reader.data.repository.RssRepository
 import dev.sasikanth.rss.reader.data.repository.SettingsRepository
@@ -113,9 +114,10 @@ class NewArticleNotifier(
         coroutineScope {
           perFeedTitles.forEachIndexed { index, (unread, feedTitle) ->
             launch {
-              notifier.show(
+              notifier.showNewArticles(
                 title = feedTitle,
                 content = resolvedContent,
+                articles = AnnouncedArticles(unread.feedId, postsAfter, postsUpperBound),
                 notificationId = nameBasedUuidOf(unread.feedId).hashCode(),
                 groupId = NOTIFICATION_GROUP_ID,
                 playSound = index == 0,
@@ -147,9 +149,10 @@ class NewArticleNotifier(
           .first()
 
       if (unreadSinceLastSync.hasNewArticles) {
-        notifier.show(
+        notifier.showNewArticles(
           title = title(unreadSinceLastSync.newArticleCount.toInt()),
           content = content(),
+          articles = AnnouncedArticles(null, postsAfter, postsUpperBound),
         )
         return true
       }

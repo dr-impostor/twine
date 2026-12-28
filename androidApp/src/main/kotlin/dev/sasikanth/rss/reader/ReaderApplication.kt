@@ -140,6 +140,7 @@ class ReaderApplication : Application(), Configuration.Provider {
       GlanceWidgetUpdater.updatePreviews(this@ReaderApplication)
     }
     applicationScope.launch { enqueuePeriodicFeedsRefresh() }
+    applicationScope.launch { appComponent.readNotificationsDismisser.observe() }
   }
 
   private fun enqueueCloudSyncWorker() {

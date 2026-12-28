@@ -559,6 +559,9 @@ fun App(
                 uri.startsWith("twine://oauth") || uri.startsWith("com.googleusercontent.apps.")
               ) {
                 appViewModel.onOAuthRedirect(uri, linkHandler)
+              } else if (uri.startsWith("twine://feed/")) {
+                appViewModel.onFeedNotificationOpened(uri.removePrefix("twine://feed/"))
+                navigator.navigateToMain()
               } else if (uri == "twine://bookmarks") {
                 navigator.navigateToMain(startTab = Screen.Main.TAB_BOOKMARKS)
               } else if (uri == "twine://reader/currently-playing") {

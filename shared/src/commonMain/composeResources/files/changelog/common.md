@@ -6,6 +6,8 @@
 - **Drawer Counters**: See the number of bookmarks, highlights and downloads in the navigation drawer.
 - **Reset Insights**: Clear your reading statistics from the Insights screen.
 
+- **Smarter Notifications**: A per-feed notification opens that feed, and notifications disappear once their articles are read.
+
 ## Changes
 
 - **Twiine**: A separate app that installs alongside the original, with developer options enabled.

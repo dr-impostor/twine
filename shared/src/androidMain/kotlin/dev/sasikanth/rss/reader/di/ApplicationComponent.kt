@@ -16,6 +16,7 @@
  */
 package dev.sasikanth.rss.reader.di
 
+import dev.sasikanth.rss.reader.data.sync.utils.ReadNotificationsDismisser
 import android.content.Context
 import android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE
 import android.content.pm.PackageManager
@@ -57,6 +58,8 @@ abstract class ApplicationComponent(@get:Provides val context: Context) :
   abstract val syncCoordinator: SyncCoordinator
 
   abstract val newArticleNotifier: NewArticleNotifier
+
+  abstract val readNotificationsDismisser: ReadNotificationsDismisser
 
   abstract val widgetDataRepository: WidgetDataRepository
 

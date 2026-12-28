@@ -88,7 +88,10 @@ class PlaceholderViewModel(
         .firstOrNull()
 
     if (source != null) {
-      observableActiveSource.changeActiveSource(source)
+      // A notification may have opened a feed while the default source was loading
+      if (observableActiveSource.currentActiveSource == null) {
+        observableActiveSource.changeActiveSource(source)
+      }
     } else {
       settingsRepository.updateDefaultSourceId(null)
     }

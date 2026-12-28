@@ -2390,6 +2390,10 @@ class RssRepository(
       .distinctUntilChanged()
   }
 
+  fun observeUnreadPostsCount(): Flow<Long> {
+    return postQueries.totalUnreadPostsCount().asFlow().mapToOne(dispatchersProvider.databaseRead)
+  }
+
   fun hasUnreadPostsInSource(
     activeSourceIds: List<String>,
     postsAfter: Instant = Instant.DISTANT_PAST,

@@ -17,7 +17,15 @@
 
 package dev.sasikanth.rss.reader.notifications
 
+import kotlin.time.Instant
+
 expect val isNotificationsSupported: Boolean
+
+data class AnnouncedArticles(
+  val feedId: String?,
+  val postsAfter: Instant,
+  val postsUpperBound: Instant,
+)
 
 interface Notifier {
   suspend fun show(
@@ -28,6 +36,29 @@ interface Notifier {
     isSummary: Boolean = false,
     playSound: Boolean = true,
   )
+
+  /** Shows a notification which can be opened and dismissed based on the articles it announces */
+  suspend fun showNewArticles(
+    title: String,
+    content: String,
+    articles: AnnouncedArticles,
+    notificationId: Int = 1,
+    groupId: String? = null,
+    playSound: Boolean = true,
+  ) {
+    show(
+      title = title,
+      content = content,
+      notificationId = notificationId,
+      groupId = groupId,
+      playSound = playSound,
+    )
+  }
+
+  fun activeArticleNotifications(): List<AnnouncedArticles> = emptyList()
+
+  /** [feedId] is null for the notification covering all feeds */
+  fun cancelArticleNotification(feedId: String?) = Unit
 
   suspend fun requestPermission(): Boolean
 

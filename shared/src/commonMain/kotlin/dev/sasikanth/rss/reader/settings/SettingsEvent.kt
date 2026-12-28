@@ -21,6 +21,7 @@ import dev.sasikanth.rss.reader.core.model.local.DrawerNavigationItem
 import dev.sasikanth.rss.reader.core.model.local.ServiceType
 import dev.sasikanth.rss.reader.core.model.local.ThemeVariant
 import dev.sasikanth.rss.reader.data.opml.OpmlFeed
+import dev.sasikanth.rss.reader.data.repository.BackgroundRefreshInterval
 import dev.sasikanth.rss.reader.data.repository.AppFont
 import dev.sasikanth.rss.reader.data.repository.AppThemeMode
 import dev.sasikanth.rss.reader.data.repository.AudioMarkAsReadThreshold
@@ -41,6 +42,8 @@ sealed interface SettingsEvent {
   data class ToggleAlwaysFetchSourceArticle(val value: Boolean) : SettingsEvent
 
   data class ToggleAutoSync(val value: Boolean) : SettingsEvent
+
+  data class UpdateBackgroundRefreshInterval(val value: BackgroundRefreshInterval) : SettingsEvent
 
   data class ToggleSyncOnAppLaunch(val value: Boolean) : SettingsEvent
 

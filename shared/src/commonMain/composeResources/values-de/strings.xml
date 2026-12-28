@@ -67,7 +67,6 @@
   <string name="settingsShowUnreadCountSubtitle">Zeigt die Anzahl der Beiträge in der Feed-Liste an</string>
   <string name="settingsShowPinnedSourcesTitle">Angepinnte Feeds auf der Startseite anzeigen</string>
   <string name="settingsShowPinnedSourcesSubtitle">Zeigt unten eine Leiste mit allen angepinnten Feeds an</string>
-  <string name="settingsReportIssue">Ein Problem melden</string>
   <string name="settingsVersion">%1$s (%2$s)</string>
   <string name="settingsAboutTitle">Über</string>
   <string name="settingsOpmlImport">Importieren</string>

@@ -66,6 +66,7 @@ import dev.sasikanth.rss.reader.notifications.isNotificationsSupported
 import dev.sasikanth.rss.reader.platform.LocalLinkHandler
 import dev.sasikanth.rss.reader.resources.icons.Platform
 import dev.sasikanth.rss.reader.resources.icons.platform
+import dev.sasikanth.rss.reader.settings.ui.items.RefreshIntervalSettingItem
 import dev.sasikanth.rss.reader.settings.SettingsEvent
 import dev.sasikanth.rss.reader.settings.SettingsState
 import dev.sasikanth.rss.reader.settings.SettingsViewModel
@@ -362,6 +363,17 @@ private fun SettingsServicesContent(
               checked = state.enableAutoSync,
               onValueChange = { newValue -> dispatch(SettingsEvent.ToggleAutoSync(newValue)) },
             )
+          }
+
+          if (state.enableAutoSync) {
+            item {
+              RefreshIntervalSettingItem(
+                interval = state.backgroundRefreshInterval,
+                onIntervalChange = { interval ->
+                  dispatch(SettingsEvent.UpdateBackgroundRefreshInterval(interval))
+                },
+              )
+            }
           }
 
           item {

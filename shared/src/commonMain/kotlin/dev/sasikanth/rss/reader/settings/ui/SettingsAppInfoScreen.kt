@@ -74,7 +74,6 @@ import dev.sasikanth.rss.reader.resources.icons.Twitter
 import dev.sasikanth.rss.reader.resources.icons.Website
 import dev.sasikanth.rss.reader.settings.SettingsState
 import dev.sasikanth.rss.reader.settings.SettingsViewModel
-import dev.sasikanth.rss.reader.settings.ui.items.ReportIssueSettingItem
 import dev.sasikanth.rss.reader.settings.ui.items.SettingItem
 import dev.sasikanth.rss.reader.ui.AppTheme
 import dev.sasikanth.rss.reader.ui.edgeToEdgeBottomFade
@@ -228,14 +227,6 @@ private fun SettingsAppInfoContent(
                   state.appInfo.versionCode,
                 ),
               onClick = openChangelog,
-            )
-          }
-
-          item {
-            ReportIssueSettingItem(
-              onClick = {
-                coroutineScope.launch { linkHandler.openLink(Constants.REPORT_ISSUE_LINK) }
-              }
             )
           }
 

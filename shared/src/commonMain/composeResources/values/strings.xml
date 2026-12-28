@@ -152,7 +152,6 @@
     <item quantity="one">%1$d hidden</item>
     <item quantity="other">%1$d hidden</item>
   </plurals>
-  <string name="settingsReportIssue">Report an issue</string>
   <string name="settingsVersion">%1$s (%2$s)</string>
   <string name="settingsAboutTitle">About</string>
   <string name="settingsOpmlImport">Import</string>
@@ -1031,4 +1030,10 @@
   <string name="readerTranslatedByGoogle">Translated by Google</string>
   <string name="readerTranslateSameLanguage">The article is already in Russian</string>
   <string name="readerTranslateFailed">Couldn't translate. Check your connection and try again</string>
+  <string name="settingsRefreshIntervalTitle">Refresh interval</string>
+  <string name="refreshInterval15Minutes">15 minutes</string>
+  <string name="refreshInterval30Minutes">30 minutes</string>
+  <string name="refreshInterval1Hour">1 hour</string>
+  <string name="refreshInterval3Hours">3 hours</string>
+  <string name="refreshInterval6Hours">6 hours</string>
 </resources>

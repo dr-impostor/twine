@@ -35,6 +35,9 @@ import dev.sasikanth.rss.reader.core.model.local.PostsSortOrder
 import dev.sasikanth.rss.reader.core.model.local.PostsType
 import dev.sasikanth.rss.reader.core.model.local.ThemeVariant
 import dev.sasikanth.rss.reader.di.scopes.AppScope
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -65,6 +68,7 @@ class SettingsRepository(
   private val appThemeModeKey = stringPreferencesKey("pref_app_theme_mode_v2")
   private val useAmoledKey = booleanPreferencesKey("use_amoled")
   private val enableAutoSyncKey = booleanPreferencesKey("enable_auto_sync")
+  private val backgroundRefreshIntervalKey = stringPreferencesKey("background_refresh_interval")
   private val syncOnAppLaunchKey = booleanPreferencesKey("sync_on_app_launch")
   private val showFeedFavIconKey = booleanPreferencesKey("show_feed_fav_icon")
   private val feedFavIconDefaultsAppliedKey =
@@ -183,6 +187,15 @@ class SettingsRepository(
   val enableAutoSync: Flow<Boolean> =
     dataStore.data
       .map { preferences -> preferences[enableAutoSyncKey] ?: true }
+      .distinctUntilChanged()
+
+  val backgroundRefreshInterval: Flow<BackgroundRefreshInterval> =
+    dataStore.data
+      .map { preferences ->
+        BackgroundRefreshInterval.entries.firstOrNull {
+          it.name == preferences[backgroundRefreshIntervalKey]
+        } ?: BackgroundRefreshInterval.OneHour
+      }
       .distinctUntilChanged()
 
   val syncOnAppLaunch: Flow<Boolean> =
@@ -472,6 +485,10 @@ class SettingsRepository(
 
   suspend fun toggleAutoSync(value: Boolean) {
     dataStore.edit { preferences -> preferences[enableAutoSyncKey] = value }
+  }
+
+  suspend fun updateBackgroundRefreshInterval(value: BackgroundRefreshInterval) {
+    dataStore.edit { preferences -> preferences[backgroundRefreshIntervalKey] = value.name }
   }
 
   suspend fun toggleSyncOnAppLaunch(value: Boolean) {
@@ -848,6 +865,14 @@ enum class Period {
   SIX_MONTHS,
   ONE_YEAR,
   NEVER,
+}
+
+enum class BackgroundRefreshInterval(val duration: Duration) {
+  FifteenMinutes(15.minutes),
+  ThirtyMinutes(30.minutes),
+  OneHour(1.hours),
+  ThreeHours(3.hours),
+  SixHours(6.hours),
 }
 
 enum class MarkAsReadOn {

@@ -44,6 +44,7 @@ import dev.sasikanth.rss.reader.data.opml.OpmlFeed
 import dev.sasikanth.rss.reader.data.opml.OpmlFeedGroup
 import dev.sasikanth.rss.reader.data.opml.OpmlManager
 import dev.sasikanth.rss.reader.data.refreshpolicy.RefreshPolicy
+import dev.sasikanth.rss.reader.data.repository.BackgroundRefreshInterval
 import dev.sasikanth.rss.reader.data.repository.AppFont
 import dev.sasikanth.rss.reader.data.repository.AppThemeMode
 import dev.sasikanth.rss.reader.data.repository.AudioDownloadRepository
@@ -288,6 +289,10 @@ class SettingsViewModel(
       .onEach { words -> _state.update { it.copy(blockedWordsCount = words.size) } }
       .launchIn(viewModelScope)
 
+    settingsRepository.backgroundRefreshInterval
+      .onEach { interval -> _state.update { it.copy(backgroundRefreshInterval = interval) } }
+      .launchIn(viewModelScope)
+
     audioDownloadRepository
       .observeSummary()
       .onEach { summary -> _state.update { it.copy(audioDownloadsSummary = summary) } }
@@ -347,6 +352,8 @@ class SettingsViewModel(
       is SettingsEvent.ToggleShowReaderView -> toggleShowReaderView(event.value)
       is SettingsEvent.ToggleAlwaysFetchSourceArticle -> toggleAlwaysFetchSourceArticle(event.value)
       is SettingsEvent.ToggleAutoSync -> toggleAutoSync(event.value)
+      is SettingsEvent.UpdateBackgroundRefreshInterval ->
+        updateBackgroundRefreshInterval(event.value)
       is SettingsEvent.ToggleSyncOnAppLaunch -> toggleSyncOnAppLaunch(event.value)
       is SettingsEvent.ToggleCloseToTray -> toggleCloseToTray(event.value)
       is SettingsEvent.ToggleShowUnreadBadge -> toggleShowUnreadBadge(event.value)
@@ -600,6 +607,10 @@ class SettingsViewModel(
 
   private fun toggleAutoSync(value: Boolean) {
     viewModelScope.launch { settingsRepository.toggleAutoSync(value) }
+  }
+
+  private fun updateBackgroundRefreshInterval(value: BackgroundRefreshInterval) {
+    viewModelScope.launch { settingsRepository.updateBackgroundRefreshInterval(value) }
   }
 
   private fun toggleSyncOnAppLaunch(value: Boolean) {

@@ -135,11 +135,11 @@ class ReaderApplication : Application(), Configuration.Provider {
     appComponent.initializers.forEach { it.initialize() }
 
     applicationScope.launch {
-      enqueuePeriodicFeedsRefresh()
       enqueuePeriodicPostsCleanUp()
       enqueueCloudSyncWorker()
       GlanceWidgetUpdater.updatePreviews(this@ReaderApplication)
     }
+    applicationScope.launch { enqueuePeriodicFeedsRefresh() }
   }
 
   private fun enqueueCloudSyncWorker() {
@@ -158,11 +158,13 @@ class ReaderApplication : Application(), Configuration.Provider {
     )
   }
 
-  private fun enqueuePeriodicFeedsRefresh() {
-    workManager.enqueueUniquePeriodicWork(
-      FeedsRefreshWorker.TAG,
-      ExistingPeriodicWorkPolicy.KEEP,
-      FeedsRefreshWorker.periodicRequest(),
-    )
+  private suspend fun enqueuePeriodicFeedsRefresh() {
+    appComponent.settingsRepository.backgroundRefreshInterval.collect { interval ->
+      workManager.enqueueUniquePeriodicWork(
+        FeedsRefreshWorker.TAG,
+        ExistingPeriodicWorkPolicy.UPDATE,
+        FeedsRefreshWorker.periodicRequest(interval),
+      )
+    }
   }
 }

@@ -24,12 +24,14 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import dev.sasikanth.rss.reader.data.refreshpolicy.RefreshPolicy
+import dev.sasikanth.rss.reader.data.repository.BackgroundRefreshInterval
 import dev.sasikanth.rss.reader.data.repository.SettingsRepository
 import dev.sasikanth.rss.reader.data.sync.SyncCoordinator
 import dev.sasikanth.rss.reader.data.sync.utils.NewArticleNotifier
 import dev.sasikanth.rss.reader.logging.CrashReporter
 import dev.sasikanth.rss.reader.widget.GlanceWidgetUpdater
 import java.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
@@ -46,14 +48,16 @@ class FeedsRefreshWorker(
 
     const val TAG = "REFRESH_FEEDS"
 
-    fun periodicRequest(): PeriodicWorkRequest {
+    fun periodicRequest(interval: BackgroundRefreshInterval): PeriodicWorkRequest {
       val constraints =
         Constraints.Builder()
           .setRequiredNetworkType(NetworkType.CONNECTED)
           .setRequiresBatteryNotLow(true)
           .build()
 
-      return PeriodicWorkRequestBuilder<FeedsRefreshWorker>(repeatInterval = Duration.ofHours(1))
+      return PeriodicWorkRequestBuilder<FeedsRefreshWorker>(
+          repeatInterval = Duration.ofMinutes(interval.duration.inWholeMinutes)
+        )
         .setConstraints(constraints)
         .build()
     }
@@ -62,7 +66,9 @@ class FeedsRefreshWorker(
   override suspend fun doWork(): Result {
     if (settingsRepository.enableAutoSync.first().not()) return Result.failure()
 
-    return if (refreshPolicy.hasExpired()) {
+    val interval = settingsRepository.backgroundRefreshInterval.first().duration
+
+    return if (refreshPolicy.hasExpired(interval - 5.minutes)) {
       try {
         val lastRefreshedAt = refreshPolicy.fetchLastRefreshedAt()
         syncCoordinator.pull()

@@ -91,7 +91,9 @@ class LocalSyncCoordinator(
     private val MAX_BACKOFF_DURATION = 7.days
     internal val MANUAL_REFRESH_COOLDOWN = 5.minutes
 
-    internal fun shouldRefreshFeed(feed: Feed, now: Instant, isManual: Boolean = false): Boolean {
+    internal fun shouldRefreshFeed(feed: Feed, now: Instant, isManual: Boolean = false,
+      maxInterval: Duration = Duration.INFINITE,
+    ): Boolean {
       if (feed.isPaused) return false
 
       val retryAfter = feed.retryAfter
@@ -118,7 +120,7 @@ class LocalSyncCoordinator(
         if (isManual) {
           minOf(feed.refreshInterval, MANUAL_REFRESH_COOLDOWN)
         } else {
-          feed.refreshInterval
+          minOf(feed.refreshInterval, maxInterval)
         }
       return timeSinceLastUpdate >= effectiveInterval
     }
@@ -153,7 +155,11 @@ class LocalSyncCoordinator(
                 rssRepository.allFeedsBlocking().filterNot { it.isDeleted }
               }
             val now = Clock.System.now()
-            val eligibleFeeds = allFeeds.filter { feed -> shouldRefreshFeed(feed, now, isManual) }
+            // Slack so feeds fetched late in the previous run aren't skipped in the next one
+            val maxInterval =
+              settingsRepository.backgroundRefreshInterval.first().duration - 5.minutes
+            val eligibleFeeds =
+              allFeeds.filter { feed -> shouldRefreshFeed(feed, now, isManual, maxInterval) }
             val feedsToRefresh =
               if (isBackground) {
                 eligibleFeeds.sortedWith(

@@ -72,7 +72,6 @@
   <string name="settingsShowUnreadCountSubtitle">Akış listesinde bekleyen yazı sayısını gösterir</string>
   <string name="settingsShowPinnedSourcesTitle">Sabitlenen akışları ana sayfada göster</string>
   <string name="settingsShowPinnedSourcesSubtitle">Sabitlediğiniz akışlara kolay erişim için alt kısma bir çubuk ekler</string>
-  <string name="settingsReportIssue">Sorun bildir</string>
   <string name="settingsVersion">%1$s (%2$s)</string>
   <string name="settingsAboutTitle">Hakkında</string>
   <string name="settingsOpmlImport">İçe aktar</string>

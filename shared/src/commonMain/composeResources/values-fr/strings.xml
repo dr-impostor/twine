@@ -72,7 +72,6 @@
   <string name="settingsShowUnreadCountSubtitle">Affiche un compteur sur les éléments de la liste des flux</string>
   <string name="settingsShowPinnedSourcesTitle">Afficher les flux épinglés sur la page d'accueil</string>
   <string name="settingsShowPinnedSourcesSubtitle">Affiche une barre inférieure avec tous les flux épinglés</string>
-  <string name="settingsReportIssue">Signaler un problème</string>
   <string name="settingsVersion">%1$s (%2$s)</string>
   <string name="settingsAboutTitle">À propos</string>
   <string name="settingsOpmlImport">Import</string>

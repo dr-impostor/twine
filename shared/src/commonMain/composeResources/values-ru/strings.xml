@@ -122,7 +122,6 @@
   <string name="settingsShowUnreadCountSubtitle">Отображать всплывающее окно над выбранными лентами</string>
   <string name="settingsShowPinnedSourcesTitle">Показывать закреплённые ленты на главном экране</string>
   <string name="settingsShowPinnedSourcesSubtitle">Отображает нижнюю панель со всеми закреплёнными лентами</string>
-  <string name="settingsReportIssue">Сообщить о проблеме</string>
   <string name="settingsVersion">%1$s (%2$s)</string>
   <string name="settingsAboutTitle">О приложении</string>
   <string name="settingsOpmlImport">Импорт</string>
@@ -742,4 +741,10 @@
   <string name="readerTranslatedByGoogle">Переведено сервисом Google</string>
   <string name="readerTranslateSameLanguage">Статья уже на русском</string>
   <string name="readerTranslateFailed">Не удалось перевести. Проверьте сеть и попробуйте ещё раз</string>
+  <string name="settingsRefreshIntervalTitle">Интервал обновления</string>
+  <string name="refreshInterval15Minutes">15 минут</string>
+  <string name="refreshInterval30Minutes">30 минут</string>
+  <string name="refreshInterval1Hour">1 час</string>
+  <string name="refreshInterval3Hours">3 часа</string>
+  <string name="refreshInterval6Hours">6 часов</string>
 </resources>

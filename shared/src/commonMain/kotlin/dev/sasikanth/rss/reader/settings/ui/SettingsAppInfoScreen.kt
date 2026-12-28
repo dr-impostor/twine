@@ -120,9 +120,7 @@ private fun SettingsAppInfoContent(
   modifier: Modifier = Modifier,
   showNavigationIcon: Boolean = true,
 ) {
-  val coroutineScope = rememberCoroutineScope()
   val layoutDirection = LocalLayoutDirection.current
-  val linkHandler = LocalLinkHandler.current
 
   val aboutRoleDeveloper = stringResource(Res.string.aboutRoleDeveloper)
   val aboutRoleDesigner = stringResource(Res.string.aboutRoleDesigner)

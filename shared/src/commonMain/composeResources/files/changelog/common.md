@@ -10,6 +10,6 @@
 
 ## Changes
 
-- **Twiine**: A separate app that installs alongside the original, with developer options enabled.
+- **Twîne**: A separate app that installs alongside the original, with developer options enabled.
 - **Classic Emerald Icon**: Classic Emerald is now the main app icon, including in notifications.
 - **No Report Issue**: Removed the link to the original project's issue tracker.

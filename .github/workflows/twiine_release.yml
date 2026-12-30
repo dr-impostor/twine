@@ -1,4 +1,4 @@
-name: Twiine release
+name: Twîne release
 
 on:
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
           gh release create "twiine-$VERSION" androidApp/build/outputs/apk/foss/release/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Twiine $VERSION" \
+            --title "Twîne $VERSION" \
             --notes "Unofficial build of a Twine fork (GPL-3.0). Swipe up at the end of an article to load the full article. Developer options are enabled. Most phones need the arm64-v8a APK."
 
       - name: Remove signing key

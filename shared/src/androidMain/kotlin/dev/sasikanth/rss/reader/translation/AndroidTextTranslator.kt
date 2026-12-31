@@ -17,6 +17,7 @@
 
 package dev.sasikanth.rss.reader.translation
 
+import java.util.Locale
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.nl.languageid.LanguageIdentification
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -31,6 +32,16 @@ import me.tatarka.inject.annotations.Inject
 class AndroidTextTranslator : TextTranslator {
 
   override val isSupported: Boolean = true
+
+  override val languages: List<TranslationLanguage> by lazy {
+    TranslateLanguage.getAllLanguages()
+      .map { code ->
+        val locale = Locale.forLanguageTag(code)
+        val name = locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }
+        TranslationLanguage(code = code, name = name)
+      }
+      .sortedBy { it.name }
+  }
 
   override suspend fun translate(texts: List<String>, targetLanguage: String): List<String> {
     val sample = texts.joinToString("\n").take(LANGUAGE_SAMPLE_LENGTH)

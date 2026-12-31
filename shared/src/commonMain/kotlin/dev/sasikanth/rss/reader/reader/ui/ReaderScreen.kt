@@ -824,9 +824,17 @@ internal fun ReaderScreen(
         }
       val settledPageViewModel = settledPost?.let { pageViewModelFactory.invoke(it) }
 
+      val showTranslateButton =
+        settledPageViewModel?.showTranslateButton?.collectAsStateWithLifecycle()
+      val settledTranslationLanguage =
+        settledPageViewModel?.translationLanguage?.collectAsStateWithLifecycle()
       val settledTranslationState =
         settledPageViewModel
-          ?.takeIf { it.canTranslate && it.contentType is ReaderContentType.Article }
+          ?.takeIf {
+            showTranslateButton?.value == true &&
+              it.canTranslate &&
+              it.contentType is ReaderContentType.Article
+          }
           ?.translationState
           ?.collectAsStateWithLifecycle()
 
@@ -1523,6 +1531,12 @@ internal fun ReaderScreen(
                       if (settledTranslationState != null) {
                         ArticleTranslationToggle(
                           status = settledTranslationState.value.status,
+                          languages = settledPageViewModel?.translationLanguages.orEmpty(),
+                          selectedLanguage = settledTranslationLanguage?.value.orEmpty(),
+                          onLanguageSelect = { language ->
+                            promoteAutoSelected()
+                            settledPageViewModel?.changeTranslationLanguage(language)
+                          },
                           onClick = {
                             promoteAutoSelected()
                             settledPageViewModel?.toggleTranslation()

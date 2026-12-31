@@ -69,6 +69,8 @@ class SettingsRepository(
   private val useAmoledKey = booleanPreferencesKey("use_amoled")
   private val enableAutoSyncKey = booleanPreferencesKey("enable_auto_sync")
   private val backgroundRefreshIntervalKey = stringPreferencesKey("background_refresh_interval")
+  private val showTranslateButtonKey = booleanPreferencesKey("show_translate_button")
+  private val translationLanguageKey = stringPreferencesKey("translation_language")
   private val syncOnAppLaunchKey = booleanPreferencesKey("sync_on_app_launch")
   private val showFeedFavIconKey = booleanPreferencesKey("show_feed_fav_icon")
   private val feedFavIconDefaultsAppliedKey =
@@ -196,6 +198,16 @@ class SettingsRepository(
           it.name == preferences[backgroundRefreshIntervalKey]
         } ?: BackgroundRefreshInterval.OneHour
       }
+      .distinctUntilChanged()
+
+  val showTranslateButton: Flow<Boolean> =
+    dataStore.data
+      .map { preferences -> preferences[showTranslateButtonKey] ?: true }
+      .distinctUntilChanged()
+
+  val translationLanguage: Flow<String> =
+    dataStore.data
+      .map { preferences -> preferences[translationLanguageKey] ?: "ru" }
       .distinctUntilChanged()
 
   val syncOnAppLaunch: Flow<Boolean> =
@@ -489,6 +501,14 @@ class SettingsRepository(
 
   suspend fun updateBackgroundRefreshInterval(value: BackgroundRefreshInterval) {
     dataStore.edit { preferences -> preferences[backgroundRefreshIntervalKey] = value.name }
+  }
+
+  suspend fun toggleShowTranslateButton(value: Boolean) {
+    dataStore.edit { preferences -> preferences[showTranslateButtonKey] = value }
+  }
+
+  suspend fun updateTranslationLanguage(value: String) {
+    dataStore.edit { preferences -> preferences[translationLanguageKey] = value }
   }
 
   suspend fun toggleSyncOnAppLaunch(value: Boolean) {

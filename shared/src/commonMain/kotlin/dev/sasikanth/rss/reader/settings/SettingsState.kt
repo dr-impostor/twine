@@ -55,6 +55,7 @@ data class SettingsState(
   val appFont: AppFont,
   val appFontScaleFactor: Float,
   val enableAutoSync: Boolean,
+  val showTranslateButton: Boolean = true,
   val backgroundRefreshInterval: BackgroundRefreshInterval =
     BackgroundRefreshInterval.OneHour,
   val showFeaturedSection: Boolean,

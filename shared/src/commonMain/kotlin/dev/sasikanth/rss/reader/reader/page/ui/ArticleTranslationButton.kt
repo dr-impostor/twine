@@ -17,6 +17,14 @@
 
 package dev.sasikanth.rss.reader.reader.page.ui
 
+import dev.sasikanth.rss.reader.translation.TranslationLanguage
+import dev.sasikanth.rss.reader.components.DropdownMenuItem
+import dev.sasikanth.rss.reader.components.DropdownMenu
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,28 +51,53 @@ import twine.shared.generated.resources.readerTranslationOriginal
 @Composable
 internal fun ArticleTranslationToggle(
   status: ArticleTranslationStatus,
+  languages: List<TranslationLanguage>,
+  selectedLanguage: String,
   onClick: () -> Unit,
+  onLanguageSelect: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val isPressed =
     status == ArticleTranslationStatus.Translating || status == ArticleTranslationStatus.Translated
   val colorScheme = AppTheme.colorScheme
+  var showLanguages by remember { mutableStateOf(false) }
 
-  CircularIconButton(
-    modifier = modifier,
-    icon = TranslateIcon,
-    label =
-      stringResource(
-        when (status) {
-          ArticleTranslationStatus.Translating -> Res.string.readerTranslating
-          ArticleTranslationStatus.Translated -> Res.string.readerTranslationOriginal
-          else -> Res.string.readerTranslate
+  Box(modifier = modifier) {
+    CircularIconButton(
+      icon = TranslateIcon,
+      label =
+        stringResource(
+          when (status) {
+            ArticleTranslationStatus.Translating -> Res.string.readerTranslating
+            ArticleTranslationStatus.Translated -> Res.string.readerTranslationOriginal
+            else -> Res.string.readerTranslate
+          }
+        ),
+      backgroundColor = if (isPressed) colorScheme.inverseSurface else null,
+      contentColor = if (isPressed) colorScheme.inverseOnSurface else null,
+      onLongClick = { showLanguages = true },
+      onClick = onClick,
+    )
+
+    DropdownMenu(expanded = showLanguages, onDismissRequest = { showLanguages = false }) {
+      // Current and common languages first, so they don't have to be scrolled to
+      val pinned = listOf(selectedLanguage, "ru", "en")
+      val sorted =
+        languages.sortedBy { language ->
+          pinned.indexOf(language.code).takeIf { it >= 0 } ?: pinned.size
         }
-      ),
-    backgroundColor = if (isPressed) colorScheme.inverseSurface else null,
-    contentColor = if (isPressed) colorScheme.inverseOnSurface else null,
-    onClick = onClick,
-  )
+      sorted.forEach { language ->
+        DropdownMenuItem(
+          text = language.name,
+          selected = language.code == selectedLanguage,
+          onClick = {
+            showLanguages = false
+            onLanguageSelect(language.code)
+          },
+        )
+      }
+    }
+  }
 }
 
 @Composable

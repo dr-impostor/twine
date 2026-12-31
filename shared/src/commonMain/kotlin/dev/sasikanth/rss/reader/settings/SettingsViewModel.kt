@@ -289,6 +289,10 @@ class SettingsViewModel(
       .onEach { words -> _state.update { it.copy(blockedWordsCount = words.size) } }
       .launchIn(viewModelScope)
 
+    settingsRepository.showTranslateButton
+      .onEach { show -> _state.update { it.copy(showTranslateButton = show) } }
+      .launchIn(viewModelScope)
+
     settingsRepository.backgroundRefreshInterval
       .onEach { interval -> _state.update { it.copy(backgroundRefreshInterval = interval) } }
       .launchIn(viewModelScope)
@@ -354,6 +358,7 @@ class SettingsViewModel(
       is SettingsEvent.ToggleAutoSync -> toggleAutoSync(event.value)
       is SettingsEvent.UpdateBackgroundRefreshInterval ->
         updateBackgroundRefreshInterval(event.value)
+      is SettingsEvent.ToggleShowTranslateButton -> toggleShowTranslateButton(event.value)
       is SettingsEvent.ToggleSyncOnAppLaunch -> toggleSyncOnAppLaunch(event.value)
       is SettingsEvent.ToggleCloseToTray -> toggleCloseToTray(event.value)
       is SettingsEvent.ToggleShowUnreadBadge -> toggleShowUnreadBadge(event.value)
@@ -611,6 +616,10 @@ class SettingsViewModel(
 
   private fun updateBackgroundRefreshInterval(value: BackgroundRefreshInterval) {
     viewModelScope.launch { settingsRepository.updateBackgroundRefreshInterval(value) }
+  }
+
+  private fun toggleShowTranslateButton(value: Boolean) {
+    viewModelScope.launch { settingsRepository.toggleShowTranslateButton(value) }
   }
 
   private fun toggleSyncOnAppLaunch(value: Boolean) {

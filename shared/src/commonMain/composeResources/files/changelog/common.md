@@ -1,7 +1,7 @@
 ## Features
 
 - **Swipe for Full Article**: Swipe up at the end of an article to load the full article, without losing your place.
-- **Article Translation**: Translate articles into Russian on your device with the button in the reader top bar.
+- **Article Translation**: Translate articles on your device from the reader top bar. Long press the button to choose a language, or hide it in settings.
 - **Refresh Interval**: Choose how often feeds refresh in the background, from 15 minutes to 6 hours.
 - **Drawer Counters**: See the number of bookmarks, highlights and downloads in the navigation drawer.
 - **Reset Insights**: Clear your reading statistics from the Insights screen.

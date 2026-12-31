@@ -16,6 +16,8 @@
  */
 package dev.sasikanth.rss.reader.settings.ui
 
+import twine.shared.generated.resources.settingsTranslateButtonTitle
+import twine.shared.generated.resources.settingsTranslateButtonSubtitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -194,6 +196,19 @@ private fun SettingsBehaviorContent(
                 checked = state.alwaysFetchSourceArticle,
                 onValueChange = { newValue ->
                   dispatch(SettingsEvent.ToggleAlwaysFetchSourceArticle(newValue))
+                },
+              )
+            }
+          }
+
+          if (platform is Platform.Android) {
+            item {
+              SettingsSwitchItem(
+                title = stringResource(Res.string.settingsTranslateButtonTitle),
+                subtitle = stringResource(Res.string.settingsTranslateButtonSubtitle),
+                checked = state.showTranslateButton,
+                onValueChange = { newValue ->
+                  dispatch(SettingsEvent.ToggleShowTranslateButton(newValue))
                 },
               )
             }

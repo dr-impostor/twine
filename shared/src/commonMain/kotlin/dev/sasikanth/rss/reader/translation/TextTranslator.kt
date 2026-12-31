@@ -20,8 +20,13 @@ package dev.sasikanth.rss.reader.translation
 interface TextTranslator {
   val isSupported: Boolean
 
+  val languages: List<TranslationLanguage>
+    get() = emptyList()
+
   suspend fun translate(texts: List<String>, targetLanguage: String): List<String>
 }
+
+data class TranslationLanguage(val code: String, val name: String)
 
 class SameLanguageException : Exception()
 

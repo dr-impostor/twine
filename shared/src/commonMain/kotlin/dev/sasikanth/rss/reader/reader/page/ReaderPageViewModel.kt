@@ -17,6 +17,9 @@
 
 package dev.sasikanth.rss.reader.reader.page
 
+import kotlinx.coroutines.flow.first
+import dev.sasikanth.rss.reader.translation.TranslationLanguage
+import dev.sasikanth.rss.reader.data.repository.SettingsRepository
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -95,6 +98,7 @@ class ReaderPageViewModel(
   private val podcastChaptersCoordinator: PodcastChaptersCoordinator,
   private val annotationsRepository: AnnotationsRepository,
   private val textTranslator: TextTranslator,
+  private val settingsRepository: SettingsRepository,
   val audioPlayer: AudioPlayer,
   @Assisted private val readerPost: ResolvedPost,
 ) : ViewModel() {
@@ -110,6 +114,21 @@ class ReaderPageViewModel(
   private var originalContentState: State.Success? = null
 
   val canTranslate: Boolean = textTranslator.isSupported
+  val translationLanguages: List<TranslationLanguage>
+    get() = textTranslator.languages
+
+  val showTranslateButton: StateFlow<Boolean> =
+    settingsRepository.showTranslateButton.stateIn(
+      viewModelScope,
+      SharingStarted.WhileSubscribed(5000),
+      false,
+    )
+  val translationLanguage: StateFlow<String> =
+    settingsRepository.translationLanguage.stateIn(
+      viewModelScope,
+      SharingStarted.WhileSubscribed(5000),
+      "",
+    )
   val translationState: StateFlow<ArticleTranslationState> =
     combine(_contentState, translation) { content, translation ->
         if (translation.source == content) translation.state else ArticleTranslationState()
@@ -366,17 +385,40 @@ class ReaderPageViewModel(
       }
     }
 
-    originalContentState = contentState.value as? State.Success
+    translate(content)
+  }
+
+  fun changeTranslationLanguage(language: String) {
+    viewModelScope.launch {
+      settingsRepository.updateTranslationLanguage(language)
+      val content = _contentState.value
+      if (content.isNotBlank()) translate(content)
+    }
+  }
+
+  private fun translate(content: String) {
+    // The previous translation stays on screen while switching languages
+    val previous = translation.value.takeIf { it.source == content && it.content != null }
+    if (previous == null) {
+      originalContentState = contentState.value as? State.Success
+    }
     translationJob?.cancel()
-    translation.value = Translation(content, ArticleTranslationStatus.Translating)
+    translation.value =
+      Translation(
+        source = content,
+        status = ArticleTranslationStatus.Translating,
+        title = previous?.state?.title,
+        content = previous?.content,
+      )
     translationJob =
       viewModelScope.launch {
         translation.value =
           try {
+            val language = settingsRepository.translationLanguage.first()
             val article =
               withContext(dispatchersProvider.default) {
                 translateArticle(readerPost.title, content) {
-                  textTranslator.translate(it, TRANSLATION_LANGUAGE)
+                  textTranslator.translate(it, language)
                 }
               }
             Translation(
@@ -590,7 +632,6 @@ private class Translation(
   val state = ArticleTranslationState(status, title)
 }
 
-private const val TRANSLATION_LANGUAGE = "ru"
 private val COMPLETION_TOLERANCE = 5.seconds.inWholeMilliseconds
 
 enum class ReaderProcessingProgress {

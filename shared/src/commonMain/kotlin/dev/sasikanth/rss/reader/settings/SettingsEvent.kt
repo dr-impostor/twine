@@ -45,6 +45,8 @@ sealed interface SettingsEvent {
 
   data class UpdateBackgroundRefreshInterval(val value: BackgroundRefreshInterval) : SettingsEvent
 
+  data class ToggleShowTranslateButton(val value: Boolean) : SettingsEvent
+
   data class ToggleSyncOnAppLaunch(val value: Boolean) : SettingsEvent
 
   data class ToggleCloseToTray(val value: Boolean) : SettingsEvent

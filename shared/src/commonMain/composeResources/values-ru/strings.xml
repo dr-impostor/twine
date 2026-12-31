@@ -739,7 +739,7 @@
   <string name="readerTranslating">Переводим…</string>
   <string name="readerTranslationOriginal">Оригинал</string>
   <string name="readerTranslatedByGoogle">Переведено сервисом Google</string>
-  <string name="readerTranslateSameLanguage">Статья уже на русском</string>
+  <string name="readerTranslateSameLanguage">Статья уже на этом языке</string>
   <string name="readerTranslateFailed">Не удалось перевести. Проверьте сеть и попробуйте ещё раз</string>
   <string name="settingsRefreshIntervalTitle">Интервал обновления</string>
   <string name="refreshInterval15Minutes">15 минут</string>
@@ -747,4 +747,6 @@
   <string name="refreshInterval1Hour">1 час</string>
   <string name="refreshInterval3Hours">3 часа</string>
   <string name="refreshInterval6Hours">6 часов</string>
+  <string name="settingsTranslateButtonTitle">Кнопка перевода</string>
+  <string name="settingsTranslateButtonSubtitle">Показывать в читалке. Долгое нажатие открывает выбор языка</string>
 </resources>

@@ -17,6 +17,7 @@
 
 package dev.sasikanth.rss.reader.components
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -355,6 +356,7 @@ fun CircularIconButton(
   contentColor: Color? = null,
   backgroundColorProvider: (() -> Color)? = null,
   contentColorProvider: (() -> Color)? = null,
+  onLongClick: (() -> Unit)? = null,
   onClick: () -> Unit,
 ) {
   val targetAlpha = if (enabled) 1.0f else 0.12f
@@ -388,13 +390,13 @@ fun CircularIconButton(
       modifier =
         Modifier.requiredSize(40.dp)
           .clip(CircleShape)
-          .clickable(
+          .combinedClickable(
             enabled = enabled,
             indication = indication,
             interactionSource = interactionSource,
-          ) {
-            onClick()
-          }
+            onLongClick = onLongClick,
+            onClick = onClick,
+          )
           .drawBehind {
             drawCircle(
               backgroundColorProvider?.invoke()

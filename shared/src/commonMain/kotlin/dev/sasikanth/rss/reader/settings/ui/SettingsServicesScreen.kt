@@ -66,11 +66,11 @@ import dev.sasikanth.rss.reader.notifications.isNotificationsSupported
 import dev.sasikanth.rss.reader.platform.LocalLinkHandler
 import dev.sasikanth.rss.reader.resources.icons.Platform
 import dev.sasikanth.rss.reader.resources.icons.platform
-import dev.sasikanth.rss.reader.settings.ui.items.RefreshIntervalSettingItem
 import dev.sasikanth.rss.reader.settings.SettingsEvent
 import dev.sasikanth.rss.reader.settings.SettingsState
 import dev.sasikanth.rss.reader.settings.SettingsViewModel
 import dev.sasikanth.rss.reader.settings.ui.items.CloudSyncSettingItem
+import dev.sasikanth.rss.reader.settings.ui.items.RefreshIntervalSettingItem
 import dev.sasikanth.rss.reader.ui.AppTheme
 import dev.sasikanth.rss.reader.ui.FloatingEnterEffectSpec
 import dev.sasikanth.rss.reader.ui.FloatingExitEffectSpec

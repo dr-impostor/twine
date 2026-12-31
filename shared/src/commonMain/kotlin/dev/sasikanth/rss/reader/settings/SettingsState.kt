@@ -28,10 +28,10 @@ import dev.sasikanth.rss.reader.core.model.local.Source
 import dev.sasikanth.rss.reader.core.model.local.ThemeVariant
 import dev.sasikanth.rss.reader.data.opml.OpmlFeed
 import dev.sasikanth.rss.reader.data.opml.OpmlResult
-import dev.sasikanth.rss.reader.data.repository.BackgroundRefreshInterval
 import dev.sasikanth.rss.reader.data.repository.AppFont
 import dev.sasikanth.rss.reader.data.repository.AppThemeMode
 import dev.sasikanth.rss.reader.data.repository.AudioMarkAsReadThreshold
+import dev.sasikanth.rss.reader.data.repository.BackgroundRefreshInterval
 import dev.sasikanth.rss.reader.data.repository.BrowserType
 import dev.sasikanth.rss.reader.data.repository.HomeViewMode
 import dev.sasikanth.rss.reader.data.repository.MarkAsReadOn
@@ -56,8 +56,7 @@ data class SettingsState(
   val appFontScaleFactor: Float,
   val enableAutoSync: Boolean,
   val showTranslateButton: Boolean = true,
-  val backgroundRefreshInterval: BackgroundRefreshInterval =
-    BackgroundRefreshInterval.OneHour,
+  val backgroundRefreshInterval: BackgroundRefreshInterval = BackgroundRefreshInterval.OneHour,
   val showFeaturedSection: Boolean,
   val showPinnedSources: Boolean,
   val markAsReadOn: MarkAsReadOn,

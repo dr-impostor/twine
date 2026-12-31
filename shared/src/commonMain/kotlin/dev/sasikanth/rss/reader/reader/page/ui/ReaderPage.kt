@@ -204,8 +204,7 @@ internal fun ReaderPage(
     remember(postActions, onCommentsClick, pageViewModel, canShowFullArticle) {
       postActions.copy(
         onCommentsClick = onCommentsClick,
-        onShowFullArticle =
-          if (canShowFullArticle) pageViewModel::showFullArticleIfNeeded else null,
+        onShowFullArticle = if (canShowFullArticle) pageViewModel::showFullArticleIfNeeded else null,
       )
     }
 

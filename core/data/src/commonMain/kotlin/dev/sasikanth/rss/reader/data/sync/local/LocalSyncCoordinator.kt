@@ -91,7 +91,10 @@ class LocalSyncCoordinator(
     private val MAX_BACKOFF_DURATION = 7.days
     internal val MANUAL_REFRESH_COOLDOWN = 5.minutes
 
-    internal fun shouldRefreshFeed(feed: Feed, now: Instant, isManual: Boolean = false,
+    internal fun shouldRefreshFeed(
+      feed: Feed,
+      now: Instant,
+      isManual: Boolean = false,
       maxInterval: Duration = Duration.INFINITE,
     ): Boolean {
       if (feed.isPaused) return false

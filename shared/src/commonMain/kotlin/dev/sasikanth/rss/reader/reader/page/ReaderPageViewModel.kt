@@ -17,9 +17,6 @@
 
 package dev.sasikanth.rss.reader.reader.page
 
-import kotlinx.coroutines.flow.first
-import dev.sasikanth.rss.reader.translation.TranslationLanguage
-import dev.sasikanth.rss.reader.data.repository.SettingsRepository
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,6 +37,7 @@ import dev.sasikanth.rss.reader.core.network.FullArticleFetcher
 import dev.sasikanth.rss.reader.core.network.FullArticleUnavailableException
 import dev.sasikanth.rss.reader.data.repository.AnnotationsRepository
 import dev.sasikanth.rss.reader.data.repository.PostContentRepository
+import dev.sasikanth.rss.reader.data.repository.SettingsRepository
 import dev.sasikanth.rss.reader.data.sync.PodcastChaptersCoordinator
 import dev.sasikanth.rss.reader.data.sync.PodcastCoverArtCoordinator
 import dev.sasikanth.rss.reader.media.AudioPlayer
@@ -56,6 +54,7 @@ import dev.sasikanth.rss.reader.reader.resolvePostListImageUrl
 import dev.sasikanth.rss.reader.reader.shouldAutoFetchFullArticle
 import dev.sasikanth.rss.reader.translation.SameLanguageException
 import dev.sasikanth.rss.reader.translation.TextTranslator
+import dev.sasikanth.rss.reader.translation.TranslationLanguage
 import dev.sasikanth.rss.reader.translation.translateArticle
 import dev.sasikanth.rss.reader.util.DispatchersProvider
 import kotlin.coroutines.cancellation.CancellationException
@@ -67,6 +66,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn

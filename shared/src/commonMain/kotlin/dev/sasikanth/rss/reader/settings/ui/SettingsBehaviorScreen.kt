@@ -16,8 +16,6 @@
  */
 package dev.sasikanth.rss.reader.settings.ui
 
-import twine.shared.generated.resources.settingsTranslateButtonTitle
-import twine.shared.generated.resources.settingsTranslateButtonSubtitle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -91,6 +89,8 @@ import twine.shared.generated.resources.settingsKeepRunningInBackgroundTitle
 import twine.shared.generated.resources.settingsReadingAndBehavior
 import twine.shared.generated.resources.settingsShowReaderViewSubtitle
 import twine.shared.generated.resources.settingsShowReaderViewTitle
+import twine.shared.generated.resources.settingsTranslateButtonSubtitle
+import twine.shared.generated.resources.settingsTranslateButtonTitle
 
 @Composable
 internal fun SettingsBehaviorScreen(

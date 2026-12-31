@@ -17,11 +17,8 @@
 
 package dev.sasikanth.rss.reader.notifications
 
-import kotlin.time.Instant
-import android.service.notification.StatusBarNotification
-import android.os.Bundle
-import android.app.Notification
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -29,11 +26,14 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
+import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.content.PermissionChecker
 import dev.sasikanth.rss.reader.core.base.R
 import dev.sasikanth.rss.reader.di.scopes.AppScope
+import kotlin.time.Instant
 import me.tatarka.inject.annotations.Inject
 
 actual val isNotificationsSupported: Boolean = true
@@ -108,7 +108,9 @@ class AndroidNotifier(private val context: Context) : Notifier {
     remaining
       .filter { it.isGroupSummary() }
       .filter { summary ->
-        remaining.none { !it.isGroupSummary() && it.notification.group == summary.notification.group }
+        remaining.none {
+          !it.isGroupSummary() && it.notification.group == summary.notification.group
+        }
       }
       .forEach { notificationManager.cancel(it.id) }
   }

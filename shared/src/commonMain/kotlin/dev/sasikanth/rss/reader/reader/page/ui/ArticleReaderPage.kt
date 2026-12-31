@@ -676,8 +676,7 @@ internal fun ArticleReaderPage(
     item(key = "reader-header", contentType = "reader-header") {
       PostHeader(
         modifier = Modifier.padding(bottom = if (ttsState.isSupported) 16.dp else 36.dp),
-        readerPost =
-          translation.state.title?.let { readerPost.copy(title = it) } ?: readerPost,
+        readerPost = translation.state.title?.let { readerPost.copy(title = it) } ?: readerPost,
         showFullArticle = showFullArticle,
         page = page,
         pagerState = pagerState,

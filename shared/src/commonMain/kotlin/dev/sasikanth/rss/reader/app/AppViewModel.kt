@@ -16,7 +16,6 @@
  */
 package dev.sasikanth.rss.reader.app
 
-import dev.sasikanth.rss.reader.notifications.Notifier
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,6 +40,7 @@ import dev.sasikanth.rss.reader.data.sync.auth.OAuthResult
 import dev.sasikanth.rss.reader.data.utils.PostsFilterUtils
 import dev.sasikanth.rss.reader.debug.toKermitSeverity
 import dev.sasikanth.rss.reader.media.AudioPlayer
+import dev.sasikanth.rss.reader.notifications.Notifier
 import dev.sasikanth.rss.reader.platform.LinkHandler
 import dev.sasikanth.rss.reader.reader.ReaderScreenArgs
 import dev.sasikanth.rss.reader.reader.ReaderScreenArgs.FromScreen

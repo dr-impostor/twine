@@ -17,11 +17,11 @@
 
 package dev.sasikanth.rss.reader.data.sync.utils
 
-import dev.sasikanth.rss.reader.notifications.AnnouncedArticles
 import dev.sasikanth.rss.reader.data.refreshpolicy.RefreshPolicy
 import dev.sasikanth.rss.reader.data.repository.RssRepository
 import dev.sasikanth.rss.reader.data.repository.SettingsRepository
 import dev.sasikanth.rss.reader.di.scopes.AppScope
+import dev.sasikanth.rss.reader.notifications.AnnouncedArticles
 import dev.sasikanth.rss.reader.notifications.Notifier
 import dev.sasikanth.rss.reader.util.nameBasedUuidOf
 import kotlin.time.Clock

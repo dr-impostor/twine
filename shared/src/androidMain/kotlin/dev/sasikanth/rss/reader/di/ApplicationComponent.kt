@@ -16,7 +16,6 @@
  */
 package dev.sasikanth.rss.reader.di
 
-import dev.sasikanth.rss.reader.data.sync.utils.ReadNotificationsDismisser
 import android.content.Context
 import android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE
 import android.content.pm.PackageManager
@@ -35,6 +34,7 @@ import dev.sasikanth.rss.reader.data.repository.UserRepository
 import dev.sasikanth.rss.reader.data.repository.WidgetDataRepository
 import dev.sasikanth.rss.reader.data.sync.SyncCoordinator
 import dev.sasikanth.rss.reader.data.sync.utils.NewArticleNotifier
+import dev.sasikanth.rss.reader.data.sync.utils.ReadNotificationsDismisser
 import dev.sasikanth.rss.reader.di.scopes.AppScope
 import dev.sasikanth.rss.reader.media.AndroidAudioCache
 import dev.sasikanth.rss.reader.media.tts.AndroidArticleTtsManager

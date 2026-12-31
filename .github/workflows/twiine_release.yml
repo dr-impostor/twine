@@ -1,4 +1,4 @@
-name: Twiine release
+name: Twîne release
 
 on:
   workflow_dispatch:
@@ -44,14 +44,22 @@ jobs:
           export ORG_GRADLE_PROJECT_VERSION_CODE=$((2000 + GITHUB_RUN_NUMBER))
           ./gradlew :androidApp:assembleFossRelease -Ptwine.isFoss=true
 
+      - name: Name APKs
+        run: |
+          mkdir -p dist
+          for apk in androidApp/build/outputs/apk/foss/release/*.apk; do
+            abi="${apk##*/androidApp-foss-}"
+            cp "$apk" "dist/Twine-impostor-$VERSION-${abi%-release.apk}.apk"
+          done
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "twiine-$VERSION" androidApp/build/outputs/apk/foss/release/*.apk \
+          gh release create "twiine-$VERSION" dist/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Twiine $VERSION" \
+            --title "Twîne $VERSION" \
             --notes "Unofficial build of a Twine fork (GPL-3.0). Swipe up at the end of an article to load the full article. Developer options are enabled. Most phones need the arm64-v8a APK."
 
       - name: Remove signing key

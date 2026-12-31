@@ -91,7 +91,6 @@ import twine.shared.generated.resources.aboutSocialWebsite
 import twine.shared.generated.resources.changelogTitle
 import twine.shared.generated.resources.settingsAboutTitle
 import twine.shared.generated.resources.settingsHeaderAuthors
-import twine.shared.generated.resources.settingsVersion
 
 @Composable
 internal fun SettingsAppInfoScreen(
@@ -218,12 +217,7 @@ private fun SettingsAppInfoContent(
           item {
             SettingItem(
               title = stringResource(Res.string.changelogTitle),
-              subtitle =
-                stringResource(
-                  Res.string.settingsVersion,
-                  state.appInfo.versionName,
-                  state.appInfo.versionCode,
-                ),
+              subtitle = "Twîne ${state.appInfo.versionName.removeSuffix("-FOSS")} by impostor",
               onClick = openChangelog,
             )
           }
